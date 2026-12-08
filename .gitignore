@@ -1,0 +1,13 @@
+# Root Git Hygiene — Protect private keys & bulky dependencies
+.DS_Store
+Thumbs.db
+*.log
+
+# Never commit environment files or installed dependency folders
+.env
+.env.local
+backend/.env
+backend/vendor/
+frontend/.env
+frontend/node_modules/
+frontend/dist/
