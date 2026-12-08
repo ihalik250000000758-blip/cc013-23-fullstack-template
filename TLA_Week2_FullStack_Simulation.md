@@ -29,7 +29,7 @@ By the end of this simulation activity, you will be able to:
 Our `webdev2-lesson2-demo` store currently tracks **Categories** and **Products**.  
 Your manager now asks you to add a **Suppliers Directory** so the team can view existing suppliers and register new ones from the React web app.
 
-Follow the exact **8-Step Build Flow** (matching the **Build Flow Simulator** tab inside `http://127.0.0.1:5173`):
+Follow the exact same **8-Step Restaurant Kitchen Pattern** you observed for `categories` + `products` in the **Architecture Simulator (8 Steps)** tab inside `http://127.0.0.1:5173`:
 
 ```text
 Tier 3: MySQL (:3306)   ──►   Tier 2: Laravel API (:8000)   ──►   Tier 1: React SPA (:5173)

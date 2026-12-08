@@ -2,173 +2,181 @@ import { useEffect, useState } from 'react';
 import KitchenCanvas from './KitchenCanvas';
 
 /**
- * FeatureFlowGuide — Interactive Step-by-Step Animated Lecture Stage
- * Styled after designed-to-scale.vercel.app for maximum classroom clarity.
+ * FeatureFlowGuide — Interactive Architecture Simulator for THIS Template Repo
  *
- * Keyboard Shortcuts:
- *   ← / →  : Previous / Next Step
- *   R      : Replay current step animation
- *   Space  : Pause / Resume animation
+ * Walks students step-by-step through the EXACT files currently running in
+ * the Live Product Vault (`categories` Parent -> `products` Child), so they
+ * can observe every layer before modifying the repo for the TLA activity.
  */
 const FLOW_STEPS = [
   {
     step: 1,
     tag: 'BLUEPRINT',
     tagTone: 'blue',
-    shortTitle: 'Migration',
+    shortTitle: 'Migrations',
     analogyTitle: 'Kitchen Blueprint',
-    headline: 'Draw the table blueprint first',
+    headline: 'Parent table first, Child table second',
     story:
-      'Before storing a single supplier in MySQL (The Pantry Vault), Laravel draws a version-controlled blueprint. One Artisan command creates the Model, Migration, and Factory together.',
+      'Open our real migration files in `/backend/database/migrations/`. `categories` runs FIRST (earlier timestamp), and `products` runs SECOND with a Foreign Key (`category_id`) pointing to `categories.id`.',
     keyIdea:
-      'Never create tables manually in phpMyAdmin or Workbench! Migrations let every teammate rebuild the exact same database with one command.',
-    folderPath: 'backend/database/migrations/xxxx_create_suppliers_table.php',
+      'Order matters in relational databases! If `products` ran before `categories`, MySQL would fail with a Foreign Key constraint error.',
+    folderPath: 'backend/database/migrations/*_create_categories_table.php & *_create_products_table.php',
     treeLines: [
       'backend/',
-      '  └─ database/',
-      '      └─ migrations/',
-      '          └─ 2026_xx_xx_create_suppliers_table.php  ◀ EDIT HERE',
+      '  └─ database/migrations/',
+      '      ├─ ...165836_create_categories_table.php  ◀ 1st (Parent)',
+      '      └─ ...165844_create_products_table.php    ◀ 2nd (Child FK)',
     ],
-    command: 'php artisan make:model Supplier -mf',
-    codeTitle: 'database/migrations/*_create_suppliers_table.php',
-    code: `Schema::create('suppliers', function (Blueprint $table) {
+    command: 'php artisan make:model Category -m ; php artisan make:model Product -mf',
+    codeTitle: 'database/migrations/*_create_products_table.php (Live Code)',
+    code: `Schema::create('products', function (Blueprint $table) {
     $table->id();
-    $table->string('company_name', 120);
-    $table->string('contact_email', 120)->unique();
-    $table->string('city', 80);
+    $table->foreignId('category_id')
+        ->constrained()
+        ->cascadeOnDelete();
+    $table->string('name', 120);
+    $table->decimal('price', 10, 2);
+    $table->unsignedInteger('stock')->default(0);
     $table->timestamps();
 });`,
-    checkpoint: 'Confirm down() calls Schema::dropIfExists("suppliers").',
-    metrics: { table: 'suppliers (draft)', rows: '0', endpoint: '—', ui: 'Not wired' },
+    checkpoint:
+      'Open both migration files side-by-side in VS Code and compare their timestamps.',
+    metrics: { table: 'categories + products', rows: '0', endpoint: '—', ui: 'Not wired' },
   },
   {
     step: 2,
     tag: 'ORM MODEL',
     tagTone: 'purple',
-    shortTitle: 'Model',
+    shortTitle: 'Models',
     analogyTitle: 'The Pantry Manager',
-    headline: 'Hire the Pantry Manager ($fillable)',
+    headline: 'Whitelist columns & link 1:N relations',
     story:
-      'Your Eloquent Model (`Supplier.php`) translates PHP calls into safe parameterized SQL. Adding `$fillable` whitelists which columns are safe to mass-assign via `Supplier::create()`.',
+      'In `app/Models/`, `Category.php` defines `hasMany(Product::class)` and `Product.php` defines `belongsTo(Category::class)` plus `$fillable` so `Product::create($data)` works safely.',
     keyIdea:
-      'Without `$fillable`, Laravel throws a MassAssignmentException to protect your database from unexpected fields sent in a POST request.',
-    folderPath: 'backend/app/Models/Supplier.php',
+      'Eloquent Models translate PHP into parameterized SQL—protecting against SQL injection and Mass Assignment vulnerabilities.',
+    folderPath: 'backend/app/Models/Category.php & backend/app/Models/Product.php',
     treeLines: [
       'backend/',
-      '  └─ app/',
-      '      └─ Models/',
-      '          ├─ Category.php',
-      '          ├─ Product.php',
-      '          └─ Supplier.php  ◀ EDIT HERE',
+      '  └─ app/Models/',
+      '      ├─ Category.php  ◀ hasMany(Product::class)',
+      '      └─ Product.php   ◀ $fillable + belongsTo(Category::class)',
     ],
-    command: '# Generated in Step 1 by: php artisan make:model Supplier -mf',
-    codeTitle: 'app/Models/Supplier.php',
-    code: `class Supplier extends Model
+    command: '# Inspect backend/app/Models/Category.php and Product.php in VS Code',
+    codeTitle: 'app/Models/Product.php (Live Code)',
+    code: `class Product extends Model
 {
     use HasFactory;
 
-    // Whitelist columns allowed for Supplier::create($data)
-    protected $fillable = ['company_name', 'contact_email', 'city'];
+    protected $fillable = ['category_id', 'name', 'price', 'stock'];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
 }`,
-    checkpoint: 'Match every column name in $fillable to your migration spelling.',
-    metrics: { table: 'suppliers (draft)', rows: '0', endpoint: '—', ui: 'Not wired' },
+    checkpoint:
+      'Every field in `$fillable` matches a column in `create_products_table.php`.',
+    metrics: { table: 'categories + products', rows: '0', endpoint: '—', ui: 'Not wired' },
   },
   {
     step: 3,
     tag: 'SEEDING',
     tagTone: 'green',
     shortTitle: 'Seed MySQL',
-    analogyTitle: 'Staging Furniture',
-    headline: 'Fill the Pantry with 10 staging rows',
+    analogyTitle: 'Move-In Essentials & Staging Furniture',
+    headline: 'Seed 3 categories + 25 staging products',
     story:
-      'Instead of typing fake rows by hand in MySQL Workbench, `SupplierFactory` generates 10 realistic suppliers and `migrate:fresh --seed` builds the table cleanly in ~2 seconds.',
+      'Look inside `DatabaseSeeder.php`: it inserts 3 fixed Move-In Essentials (`Peripherals`, `Audio`, `Monitors`) FIRST, then calls `Product::factory()->count(25)->create()` for bulk Staging Furniture.',
     keyIdea:
-      'Seeders are Move-In Essentials (fixed categories). Factories are Staging Furniture (bulk fake rows for instant testing and demos).',
-    folderPath: 'backend/database/factories/SupplierFactory.php + DatabaseSeeder.php',
+      'Run `php artisan migrate:fresh --seed` anytime to wipe and rebuild your entire demo database cleanly in ~2 seconds.',
+    folderPath: 'backend/database/seeders/DatabaseSeeder.php & ProductFactory.php',
     treeLines: [
       'backend/',
       '  └─ database/',
-      '      ├─ factories/SupplierFactory.php  ◀ EDIT HERE',
-      '      └─ seeders/DatabaseSeeder.php     ◀ CALL FACTORY HERE',
+      '      ├─ factories/ProductFactory.php   ◀ Generates 25 fake rows',
+      '      └─ seeders/DatabaseSeeder.php     ◀ Inserts 3 categories + 25 products',
     ],
     command: 'php artisan migrate:fresh --seed',
-    codeTitle: 'SupplierFactory.php & DatabaseSeeder.php',
-    code: `// SupplierFactory.php -> definition()
-return [
-    'company_name'  => fake()->company(),
-    'contact_email' => fake()->unique()->companyEmail(),
-    'city'          => fake()->city(),
-];
+    codeTitle: 'database/seeders/DatabaseSeeder.php (Live Code)',
+    code: `// 1. Fixed Move-In Essentials (Parent rows FIRST!)
+Category::insert([
+    ['name' => 'Peripherals', 'created_at' => now(), 'updated_at' => now()],
+    ['name' => 'Audio',       'created_at' => now(), 'updated_at' => now()],
+    ['name' => 'Monitors',    'created_at' => now(), 'updated_at' => now()],
+]);
 
-// DatabaseSeeder.php -> run()
-\\App\\Models\\Supplier::factory()->count(10)->create();`,
-    checkpoint: 'Run SELECT * FROM suppliers; in Workbench / DB Client → 10 rows live!',
-    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: '—', ui: 'Not wired' },
+// 2. Bulk Staging Furniture (25 realistic fake products)
+Product::factory()->count(25)->create();`,
+    checkpoint:
+      'Query `SELECT * FROM products;` in Workbench / VS Code DB Client → 25 live rows!',
+    metrics: { table: 'categories + products', rows: '3 + 25 rows', endpoint: '—', ui: 'Not wired' },
   },
   {
     step: 4,
     tag: 'GUARD 422',
     tagTone: 'red',
-    shortTitle: 'Controller',
+    shortTitle: 'Controllers',
     analogyTitle: 'The Head Chef',
-    headline: 'Head Chef validates before cooking',
+    headline: 'Validate bad input (422) before MySQL',
     story:
-      'Notice the red `422 Blocked!` animation: `$request->validate()` inspects incoming ingredients BEFORE touching MySQL. Valid orders save via Eloquent and return `201 Created` JSON.',
+      'Watch the red `422 Blocked!` bounce-back: `ProductController@store` runs `$request->validate()` BEFORE saving. Invalid prices or empty names get rejected automatically; valid rows return `201 Created`.',
     keyIdea:
-      'Validation belongs on the backend! Even if someone disables browser form validation, Laravel protects MySQL automatically with HTTP 422.',
-    folderPath: 'backend/app/Http/Controllers/SupplierController.php',
+      'Notice `Product::with("category")->latest()->get()` in `index()`—eager-loading attaches each product’s category name in the JSON dish.',
+    folderPath: 'backend/app/Http/Controllers/ProductController.php & CategoryController.php',
     treeLines: [
       'backend/',
-      '  └─ app/',
-      '      └─ Http/',
-      '          └─ Controllers/',
-      '              ├─ ProductController.php',
-      '              └─ SupplierController.php  ◀ CREATE & EDIT',
+      '  └─ app/Http/Controllers/',
+      '      ├─ CategoryController.php  ◀ GET /api/categories',
+      '      └─ ProductController.php   ◀ index (200) & store (201 / 422)',
     ],
-    command: 'php artisan make:controller SupplierController --api',
-    codeTitle: 'app/Http/Controllers/SupplierController.php',
-    code: `public function index() {
-    return response()->json(Supplier::latest()->get(), 200);
+    command: 'php artisan make:controller ProductController --api',
+    codeTitle: 'app/Http/Controllers/ProductController.php (Live Code)',
+    code: `public function index(): JsonResponse {
+    return response()->json(Product::with('category')->latest()->get(), 200);
 }
 
-public function store(Request $request) {
+public function store(Request $request): JsonResponse {
     $data = $request->validate([
-        'company_name'  => 'required|string|max:120',
-        'contact_email' => 'required|email|unique:suppliers,contact_email',
-        'city'          => 'required|string|max:80',
+        'category_id' => 'required|exists:categories,id',
+        'name'        => 'required|string|max:120',
+        'price'       => 'required|numeric|min:0',
+        'stock'       => 'required|integer|min:0',
     ]);
-    return response()->json(Supplier::create($data), 201);
+    $item = Product::create($data);
+    return response()->json($item->load('category'), 201);
 }`,
-    checkpoint: 'Import `use App\\Models\\Supplier;` at the top of SupplierController.php.',
-    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: 'Controller ready', ui: 'Not wired' },
+    checkpoint:
+      'Try submitting an empty name or negative price in Live Product Vault to trigger 422!',
+    metrics: { table: 'categories + products', rows: '3 + 25 rows', endpoint: 'Controllers ✓', ui: 'Not wired' },
   },
   {
     step: 5,
     tag: 'ROUTING',
     tagTone: 'blue',
-    shortTitle: 'API Route',
-    analogyTitle: 'The Receptionist',
-    headline: 'Give the Receptionist the new extension',
+    shortTitle: 'API Routes',
+    analogyTitle: 'The Receptionist / Switchboard',
+    headline: 'Connect URLs in routes/api.php',
     story:
-      'Registering `Route::apiResource("suppliers", SupplierController::class)` tells the Receptionist (`routes/api.php`) how to dispatch `GET` and `POST /api/suppliers` to the Head Chef.',
+      '`routes/api.php` is the Receptionist. `Route::get("/categories", ...)` and `Route::apiResource("products", ...)` map incoming HTTP verbs (`GET`, `POST`, `PUT`, `DELETE`) to the right Controller method.',
     keyIdea:
-      'Every route inside `routes/api.php` automatically gets the `/api` prefix. Always verify with `php artisan route:list --path=api`.',
+      'Because `bootstrap/app.php` registers `routes/api.php`, every route here is automatically prefixed with `/api` and returns JSON errors.',
     folderPath: 'backend/routes/api.php',
     treeLines: [
       'backend/',
-      '  └─ routes/',
-      '      ├─ web.php',
-      '      └─ api.php  ◀ REGISTER ROUTE HERE',
+      '  ├─ bootstrap/app.php   ◀ Wires api.php into Laravel',
+      '  └─ routes/api.php      ◀ Receptionist (6 REST endpoints)',
     ],
     command: 'php artisan route:list --path=api',
-    codeTitle: 'routes/api.php',
-    code: `use App\\Http\\Controllers\\SupplierController;
+    codeTitle: 'routes/api.php (Live Code)',
+    code: `use App\\Http\\Controllers\\CategoryController;
+use App\\Http\\Controllers\\ProductController;
+use Illuminate\\Support\\Facades\\Route;
 
 Route::get('/categories', [CategoryController::class, 'index']);
-Route::apiResource('products', ProductController::class);
-Route::apiResource('suppliers', SupplierController::class); // ◀ NEW`,
-    checkpoint: 'Verify `GET api/suppliers` & `POST api/suppliers` appear in route:list.',
-    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: '/api/suppliers ✓', ui: 'Not wired' },
+Route::apiResource('products', ProductController::class);`,
+    checkpoint:
+      'Run `php artisan route:list --path=api` → confirms all 6 endpoints are active.',
+    metrics: { table: 'categories + products', rows: '3 + 25 rows', endpoint: '6 API routes ✓', ui: 'Not wired' },
   },
   {
     step: 6,
@@ -176,97 +184,99 @@ Route::apiResource('suppliers', SupplierController::class); // ◀ NEW`,
     tagTone: 'amber',
     shortTitle: 'Axios Bridge',
     analogyTitle: 'The Waiter',
-    headline: 'Reuse the Waiter (Zero extra setup!)',
+    headline: 'Centralized Axios bridge + CORS on :8000',
     story:
-      'Watch the golden JSON packet cross from `:5173` to `:8000`! Because `axiosClient.js` already targets `http://127.0.0.1:8000/api` and CORS allows `:5173`, new pages reuse it immediately.',
+      'Look at `frontend/src/api/axiosClient.js`! React never touches MySQL directly—this shared Axios instance sends HTTP/JSON to `http://127.0.0.1:8000/api` and times every request in milliseconds for `LifecycleTracer`.',
     keyIdea:
-      'React (Dining Room) NEVER opens a MySQL socket. All reads and writes travel through Axios as lightweight HTTP/JSON requests.',
-    folderPath: 'frontend/src/api/axiosClient.js',
+      'If you ever see a CORS error, confirm `php artisan serve` runs on `127.0.0.1:8000` and `backend/config/cors.php` allows `:5173`.',
+    folderPath: 'frontend/src/api/axiosClient.js & backend/config/cors.php',
     treeLines: [
       'frontend/',
-      '  └─ src/',
-      '      └─ api/',
-      '          └─ axiosClient.js  ◀ ALREADY CONFIGURED!',
+      '  ├─ .env                        ◀ VITE_API_BASE_URL=:8000/api',
+      '  └─ src/api/axiosClient.js      ◀ Shared Waiter + Timing Interceptors',
     ],
-    command: '# Zero install needed — import axiosClient in SuppliersPage.jsx',
-    codeTitle: 'Calling Laravel from any React component',
-    code: `import axiosClient from '../api/axiosClient';
+    command: '# Inspect frontend/src/api/axiosClient.js and backend/config/cors.php',
+    codeTitle: 'frontend/src/api/axiosClient.js (Live Code)',
+    code: `const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
 
-// Read live MySQL rows -> 200 OK JSON
-const res = await axiosClient.get('/suppliers');
-
-// Insert new row -> 201 Created (or 422 on invalid input)
-await axiosClient.post('/suppliers', { company_name, contact_email, city });`,
-    checkpoint: 'Confirm `php artisan serve` runs on http://127.0.0.1:8000 (not localhost).',
-    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: '/api/suppliers ✓', ui: 'Bridge ready' },
+const axiosClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  },
+});`,
+    checkpoint:
+      'Notice how adding a new page later (like Suppliers in the TLA) reuses this exact file!',
+    metrics: { table: 'categories + products', rows: '3 + 25 rows', endpoint: '6 API routes ✓', ui: 'Axios ready ✓' },
   },
   {
     step: 7,
     tag: 'REACT UI',
     tagTone: 'blue',
-    shortTitle: 'React Page',
-    analogyTitle: 'New Dining Room Section',
-    headline: 'Build the new Suppliers page component',
+    shortTitle: 'React Views',
+    analogyTitle: 'The Dining Room Components',
+    headline: 'Render live rows & send POST requests',
     story:
-      'Create `SuppliersPage.jsx` in React. On mount, `useEffect` requests live rows from Laravel and renders the Plated JSON Dish (`200 OK`) inside the table—with zero mock JSON!',
+      '`ProductForm.jsx` populates its Category `<select>` from `GET /api/categories` and submits `POST /api/products` (with `noValidate` to showcase 422 errors). `ProductTable.jsx` renders live MySQL rows with `.filter()` pills.',
     keyIdea:
-      'Put `noValidate` on the demo `<form>` so empty or invalid emails reach Laravel and render the real `422 Unprocessable Entity` error bag.',
-    folderPath: 'frontend/src/components/SuppliersPage.jsx',
+      'Zero `mockData.json` anywhere! State starts empty `useState([])` and fills strictly from Laravel’s live JSON response.',
+    folderPath: 'frontend/src/components/ProductForm.jsx & ProductTable.jsx',
     treeLines: [
       'frontend/',
-      '  └─ src/',
-      '      └─ components/',
-      '          ├─ ProductForm.jsx',
-      '          ├─ ProductTable.jsx',
-      '          └─ SuppliersPage.jsx  ◀ CREATE NEW FILE',
+      '  └─ src/components/',
+      '      ├─ LifecycleTracer.jsx  ◀ Live 8-step HTTP telemetry',
+      '      ├─ ProductForm.jsx      ◀ POST /api/products (201 & 422)',
+      '      └─ ProductTable.jsx     ◀ GET /api/products + .filter() pills',
     ],
-    command: '# Create frontend/src/components/SuppliersPage.jsx (starter code in TLA)',
-    codeTitle: 'frontend/src/components/SuppliersPage.jsx (Core Pattern)',
-    code: `export default function SuppliersPage() {
-  const [suppliers, setSuppliers] = useState([]);
-
-  useEffect(() => {
-    axiosClient.get('/suppliers').then((res) => setSuppliers(res.data));
-  }, []);
-
-  // Render Add Supplier form (POST /suppliers) + Live Table
-}`,
-    checkpoint: 'Initial state starts empty `useState([])` — 100% live MySQL rows.',
-    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: '/api/suppliers ✓', ui: 'Page built' },
+    command: '# Inspect ProductForm.jsx and ProductTable.jsx in VS Code',
+    codeTitle: 'frontend/src/components/ProductForm.jsx (Live Code)',
+    code: `// Sends JSON payload to POST http://127.0.0.1:8000/api/products
+const response = await axiosClient.post('/products', {
+  category_id: categoryId === '' ? '' : Number(categoryId),
+  name,
+  price,
+  stock,
+});
+// 201 Created -> prepend to ProductTable; 422 -> render field errors`,
+    checkpoint:
+      'Check `ProductTable.jsx` to see how Web Dev 1 `.filter()` pairs with live MySQL data.',
+    metrics: { table: 'categories + products', rows: '3 + 25 rows', endpoint: '6 API routes ✓', ui: 'Form + Table ✓' },
   },
   {
     step: 8,
     tag: 'F5 PROOF',
     tagTone: 'green',
-    shortTitle: 'Wire & F5 Test',
-    analogyTitle: 'Full 3-Tier Loop Live!',
-    headline: 'Wire App.jsx & run the F5 Persistence Test',
+    shortTitle: 'Live Loop & F5',
+    analogyTitle: 'Full 3-Tier Loop Complete!',
+    headline: 'Test Live Product Vault → then modify for TLA',
     story:
-      'Add a Suppliers button in `App.jsx` to switch pages. Watch the entire Restaurant Kitchen animate in sync: submit a new supplier (`201 Created`), hit **F5**, and prove it survives in MySQL!',
+      '`App.jsx` ties everything together! Switch to **Live Product Vault**, add *"UIC Mechanical Keyboard"* (`2499`, stock `10`), watch `201 Created` in `LifecycleTracer`, and press **F5** to prove it persists in MySQL.',
     keyIdea:
-      'Unlike Web Dev 1 `mockData.json` that vanished on refresh, your new row lives permanently in Tier 3 (`webdev2_app.suppliers`).',
-    folderPath: 'frontend/src/App.jsx',
+      'Template Repo Workflow: Once you understand all 8 steps here, follow `TLA_Week2_FullStack_Simulation.md` to build a new `suppliers` table + React page using this exact pattern!',
+    folderPath: 'frontend/src/App.jsx + TLA_Week2_FullStack_Simulation.md',
     treeLines: [
-      'frontend/',
-      '  └─ src/',
-      '      ├─ components/SuppliersPage.jsx',
-      '      └─ App.jsx  ◀ ADD SUPPLIERS TAB HERE',
+      'webdev2-lesson2-demo/',
+      '  ├─ frontend/src/App.jsx                 ◀ Wires Vault + Simulator',
+      '  └─ TLA_Week2_FullStack_Simulation.md    ◀ Your Lab Modification Guide',
     ],
-    command: 'npm run dev   # Open :5173 → Suppliers → Add → Press F5!',
-    codeTitle: 'frontend/src/App.jsx',
-    code: `import SuppliersPage from './components/SuppliersPage';
-
-// Add a "Suppliers" tab button in .view-switcher:
-<button onClick={() => setActiveView('suppliers')}>Suppliers</button>
-
-// Render inside <main>:
-{activeView === 'suppliers' && <SuppliersPage />}`,
-    checkpoint: 'Final Proof: Invalid email → 422; Valid supplier → 201 + survives F5 + in MySQL!',
-    metrics: { table: 'suppliers ✓', rows: '10+ live', endpoint: '200 / 201 / 422', ui: 'Full Loop ✓' },
+    command: 'php artisan serve   # Terminal 1  |  npm run dev   # Terminal 2',
+    codeTitle: 'frontend/src/App.jsx (Live Fetch Flow)',
+    code: `useEffect(() => {
+  async function loadInitialData() {
+    await fetchCategories(); // GET /api/categories
+    await fetchProducts();   // GET /api/products
+  }
+  loadInitialData();
+}, [fetchCategories, fetchProducts]);`,
+    checkpoint:
+      'Click "Open Live Product Vault" below to run the 422 Validation + F5 Persistence tests!',
+    metrics: { table: 'webdev2_app ✓', rows: '25+ live', endpoint: '200 / 201 / 422', ui: 'Full Loop ✓' },
   },
 ];
 
-export default function FeatureFlowGuide() {
+export default function FeatureFlowGuide({ onOpenLiveVault }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
@@ -300,7 +310,6 @@ export default function FeatureFlowGuide() {
     setIsPaused((prev) => !prev);
   }
 
-  // Keyboard shortcuts matching designed-to-scale: ← → step, R replay, Space pause
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
@@ -346,33 +355,33 @@ export default function FeatureFlowGuide() {
 
   return (
     <div className="dts-shell">
-      {/* Main Interactive Stage Column (Left / Center) */}
+      {/* Main Interactive Stage Column */}
       <div className="dts-main-col">
-        {/* Editorial Lesson Header */}
+        {/* Lesson Banner */}
         <div className="dts-lesson-header">
-          <div>
-            <div className="dts-breadcrumb">Week 2 / Full-Stack Architecture Simulation</div>
-            <h2 className="dts-title">Restaurant Kitchen Flow: Table → Frontend Page</h2>
+          <div className="dts-header-copy">
+            <div className="dts-breadcrumb">Week 2 Template Repo / Observe Live Product Vault</div>
+            <h2 className="dts-title">Restaurant Kitchen Flow: How This App Connects</h2>
             <p className="dts-subtitle">
-              Watch how a brand-new <code>suppliers</code> MySQL table connects step-by-step to a live React page.
+              Trace the exact files running in <strong>Live Product Vault</strong> (<code>categories</code> + <code>products</code>) from MySQL to React—then clone &amp; extend for the TLA!
             </p>
           </div>
           <div className="dts-meta-pills">
-            <span className="dts-pill dts-pill-amber">~15 min demo</span>
-            <span className="dts-pill dts-pill-green">Beginner</span>
+            <span className="dts-pill dts-pill-amber">Template Repo</span>
+            <span className="dts-pill dts-pill-green">Live Code</span>
             <span className="dts-pill dts-pill-purple">8 steps</span>
           </div>
         </div>
 
-        {/* Live Metrics + Replay / Pause Controls Strip */}
+        {/* Metrics + Replay / Pause Controls */}
         <div className="dts-toolbar">
           <div className="dts-metric-group">
             <div className="dts-metric-card">
-              <span className="dts-metric-label">MYSQL TABLE</span>
+              <span className="dts-metric-label">MYSQL TABLES</span>
               <strong className="dts-metric-val">{current.metrics.table}</strong>
             </div>
             <div className="dts-metric-card">
-              <span className="dts-metric-label">ROWS</span>
+              <span className="dts-metric-label">SEEDED ROWS</span>
               <strong className="dts-metric-val">{current.metrics.rows}</strong>
             </div>
             <div className="dts-metric-card">
@@ -406,10 +415,10 @@ export default function FeatureFlowGuide() {
           replayKey={replayKey}
         />
 
-        {/* Bottom Horizontal Stepper ("IN THIS LESSON") */}
+        {/* Horizontal Stepper ("IN THIS WALKTHROUGH") */}
         <div className="dts-stepper-box">
           <div className="dts-stepper-top">
-            <span className="dts-stepper-heading">IN THIS WALKTHROUGH</span>
+            <span className="dts-stepper-heading">IN THIS TEMPLATE REPO</span>
             <span className="dts-stepper-count">
               Step {current.step} of {FLOW_STEPS.length}
             </span>
@@ -442,11 +451,11 @@ export default function FeatureFlowGuide() {
           </div>
         </div>
 
-        {/* Exact Folder Path + Code Blueprint Drawer directly below canvas */}
+        {/* Folder Path + Real Repo Code Blueprint Drawer */}
         <div className="dts-code-drawer">
           <div className="dts-drawer-head">
             <div className="dts-drawer-path-wrap">
-              <span className="dts-drawer-label">FILE PATH:</span>
+              <span className="dts-drawer-label">REPO FILE PATH:</span>
               <code className="dts-drawer-path">{current.folderPath}</code>
             </div>
             <button
@@ -480,7 +489,7 @@ export default function FeatureFlowGuide() {
               <div className="dts-drawer-right">
                 <div className="code-panel">
                   <div className="code-panel-header">
-                    <span>Code Blueprint</span>
+                    <span>Actual Code in This Repo</span>
                     <code>{current.codeTitle}</code>
                   </div>
                   <pre className="code-panel-pre">{current.code}</pre>
@@ -491,7 +500,7 @@ export default function FeatureFlowGuide() {
         </div>
       </div>
 
-      {/* Right Sticky Explainer Sidebar (Designed-to-Scale style) */}
+      {/* Right Sticky Explainer Sidebar */}
       <aside key={current.step} className="dts-sidebar step-animate-in">
         <div className="dts-side-card">
           <div className="dts-side-top">
@@ -507,19 +516,16 @@ export default function FeatureFlowGuide() {
           <h3 className="dts-side-headline">{current.headline}</h3>
           <p className="dts-side-body">{current.story}</p>
 
-          {/* Lavender Key Idea Callout */}
           <div className="dts-key-idea">
             <span className="dts-key-idea-label">✦ KEY IDEA</span>
             <p>{current.keyIdea}</p>
           </div>
 
-          {/* Green Checkpoint Box */}
           <div className="dts-checkpoint">
-            <span className="dts-checkpoint-label">✓ VERIFY BEFORE NEXT STEP</span>
+            <span className="dts-checkpoint-label">✓ OBSERVE &amp; VERIFY</span>
             <p>{current.checkpoint}</p>
           </div>
 
-          {/* Back / Next Controls */}
           <div className="dts-side-nav">
             <button
               type="button"
@@ -529,16 +535,24 @@ export default function FeatureFlowGuide() {
             >
               ← Back
             </button>
-            <button
-              type="button"
-              className="dts-nav-next"
-              onClick={goNext}
-              disabled={isLast}
-            >
-              {isLast
-                ? 'Done! All 8 Steps ✓'
-                : `Next: ${FLOW_STEPS[currentIndex + 1].shortTitle} →`}
-            </button>
+            {isLast && onOpenLiveVault ? (
+              <button
+                type="button"
+                className="dts-nav-next"
+                onClick={onOpenLiveVault}
+              >
+                Open Live Product Vault →
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="dts-nav-next"
+                onClick={goNext}
+                disabled={isLast}
+              >
+                Next: {FLOW_STEPS[currentIndex + 1]?.shortTitle} →
+              </button>
+            )}
           </div>
 
           <div className="dts-shortcuts">
@@ -546,9 +560,9 @@ export default function FeatureFlowGuide() {
           </div>
         </div>
 
-        {/* Bottom-Right Live Progress Checklist ("YOU'LL BUILD") */}
+        {/* Student Template Checklist */}
         <div className="dts-checklist-card">
-          <div className="dts-checklist-title">YOU&apos;LL BUILD IN THE TLA</div>
+          <div className="dts-checklist-title">OBSERVE → THEN MODIFY (TLA)</div>
           <ul className="dts-checklist">
             {FLOW_STEPS.map((item, idx) => (
               <li

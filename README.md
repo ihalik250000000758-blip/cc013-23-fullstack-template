@@ -1,10 +1,15 @@
-# CC013.23 Week 2 Reference App — `webdev2-lesson2-demo`
+# CC013.23 Week 2 Starter Template Repo — `webdev2-lesson2-demo`
 
 **Course:** CC013.23 — Web Applications Development 2 (College of Computer Studies, UIC)  
 **Instructor:** Mr. Joshua M. Cister  
 **Scope:** Lesson 1 (3-Tier Architecture & HTTP/JSON) & Lesson 2 (Laravel Architecture, Core Components, Migrations, Seeders & Factories)
 
-A clean, beginner-friendly, decoupled full-stack application demonstrating how live data travels from **React + Vite (`:5173`)** → **Laravel REST API (`:8000`)** → **Laragon MySQL (`:3306`)** and back as JSON — with zero hardcoded `mockData.json`.
+A clean, beginner-friendly **Starter Template Repository** for students to **clone, observe, and modify**. It runs a decoupled full-stack **Product Vault** (**React + Vite `:5173`** → **Laravel REST API `:8000`** → **Laragon MySQL `:3306`**) paired with a built-in **Architecture Simulator (8 Steps)** that maps every live file in this repository to our **Restaurant Kitchen Analogy**.
+
+## How to Use This Template Repo (Students)
+1. **Clone & Run** the starter app following the Quick Start Guide below.
+2. **Observe** the working system in **Live Product Vault** and click **Architecture Simulator (8 Steps)** in the header to trace every real file (`categories` + `products`) from MySQL to React.
+3. **Modify & Extend** the repo by completing the guided lab in [`TLA_Week2_FullStack_Simulation.md`](./TLA_Week2_FullStack_Simulation.md) (or printable [`TLA_Week2_FullStack_Simulation.pdf`](./TLA_Week2_FullStack_Simulation.pdf))—applying the exact same 8 steps to build a new `suppliers` table and `SuppliersPage.jsx`.
 
 ---
 

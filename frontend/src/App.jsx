@@ -8,9 +8,9 @@ import ProductTable from './components/ProductTable';
 /**
  * Tier 1: The Dining Room (React SPA on Port :5173)
  *
- * Notice: ZERO hardcoded mockData.json here!
- * Every category and product displayed on screen comes live from
- * Laragon MySQL (:3306) via our Laravel REST API (:8000).
+ * CC013.23 Week 2 Template Repository:
+ * - Tab 1 ("Live Product Vault"): Working 3-tier app talking live to Laravel (:8000) & MySQL (:3306)
+ * - Tab 2 ("Architecture Simulator"): Interactive 8-step animated map of this exact codebase
  */
 export default function App() {
   const [activeView, setActiveView] = useState('demo');
@@ -21,7 +21,6 @@ export default function App() {
   const [apiConnected, setApiConnected] = useState(false);
   const [lastTrace, setLastTrace] = useState(null);
 
-  // Subscribe LifecycleTracer to every Axios request/response
   useEffect(() => {
     setTraceListener((traceEvent) => {
       setLastTrace(traceEvent);
@@ -29,17 +28,15 @@ export default function App() {
     return () => setTraceListener(null);
   }, []);
 
-  // Fetch Categories (Parent Table) from GET /api/categories
   const fetchCategories = useCallback(async () => {
     try {
       const response = await axiosClient.get('/categories');
       setCategories(response.data);
     } catch {
-      // Connection error is already handled & surfaced by fetchProducts
+      // Handled by fetchProducts status banner
     }
   }, []);
 
-  // Fetch Products (Child Table + Category relation) from GET /api/products
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     setLoadError('');
@@ -58,7 +55,6 @@ export default function App() {
     }
   }, []);
 
-  // Initial page load: fetch categories first, then products so the tracer highlights GET /api/products
   useEffect(() => {
     async function loadInitialData() {
       await fetchCategories();
@@ -67,7 +63,6 @@ export default function App() {
     loadInitialData();
   }, [fetchCategories, fetchProducts]);
 
-  // When POST /api/products returns 201 Created, add the saved MySQL row immediately
   function handleProductCreated(newProduct) {
     setProducts((prev) => [newProduct, ...prev]);
     setApiConnected(true);
@@ -75,77 +70,81 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      {/* Header & 3-Tier Architecture Status Banner */}
-      <header className="hero-header">
-        <div className="hero-inner">
-          <div className="hero-title-group">
-            <span className="course-badge">CC013.23 • WEEK 2 LIVE DEMO</span>
-            <h1>3-Tier Full-Stack Product Vault</h1>
-            <p className="hero-subtitle">
-              Decoupled React SPA talking to Laravel REST API &amp; Laragon MySQL — zero mock JSON.
-            </p>
+      {/* Unified Editorial Top Navigation Bar */}
+      <header className="editorial-header">
+        <div className="header-top-row">
+          <div className="brand-block">
+            <div className="brand-mark" aria-hidden="true">🍽</div>
+            <div>
+              <div className="brand-eyebrow">CC013.23 • WEEK 2 TEMPLATE REPO</div>
+              <h1 className="brand-title">WebDev2 Restaurant Kitchen</h1>
+            </div>
           </div>
 
-          <div className="hero-actions">
-            <div className="view-switcher" role="tablist" aria-label="App View Mode">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === 'demo'}
-                className={`switch-btn ${activeView === 'demo' ? 'switch-active' : ''}`}
-                onClick={() => setActiveView('demo')}
-              >
-                Live Product Vault
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === 'flow'}
-                className={`switch-btn ${activeView === 'flow' ? 'switch-active' : ''}`}
-                onClick={() => setActiveView('flow')}
-              >
-                Build Flow Simulator (8 Steps)
-              </button>
-            </div>
+          <nav className="view-switcher" role="tablist" aria-label="App View Mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'demo'}
+              className={`switch-btn ${activeView === 'demo' ? 'switch-active' : ''}`}
+              onClick={() => setActiveView('demo')}
+            >
+              Live Product Vault
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'flow'}
+              className={`switch-btn ${activeView === 'flow' ? 'switch-active' : ''}`}
+              onClick={() => setActiveView('flow')}
+            >
+              Architecture Simulator (8 Steps)
+            </button>
+          </nav>
 
-            {activeView === 'demo' && (
+          <div className="header-cta">
+            {activeView === 'demo' ? (
               <button
                 type="button"
-                className="btn btn-gold"
+                className="dts-ink-btn dts-ink-btn-gold"
                 onClick={fetchProducts}
                 disabled={loading}
               >
-                {loading ? 'Reloading...' : 'Reload Products (GET /api/products)'}
+                {loading ? 'Reloading...' : '↺ Reload Products'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="dts-ink-btn dts-ink-btn-green"
+                onClick={() => setActiveView('demo')}
+              >
+                Try Live Vault →
               </button>
             )}
           </div>
         </div>
 
-        {/* 3-Tier Architecture Status Strip */}
-        <div className="tier-banner">
-          <div className="tier-pill">
+        {/* 3-Tier Live Connection Status Strip */}
+        <div className="tier-strip">
+          <div className="tier-chip">
             <span className="dot dot-online" />
             <strong>Tier 1: React SPA</strong>
             <code>:5173</code>
             <span className="tier-role">Dining Room</span>
           </div>
 
-          <span className="tier-arrow" aria-hidden="true">
-            → HTTP / JSON →
-          </span>
+          <span className="tier-arrow" aria-hidden="true">→ HTTP / JSON →</span>
 
-          <div className="tier-pill">
+          <div className="tier-chip">
             <span className={`dot ${apiConnected ? 'dot-online' : 'dot-offline'}`} />
             <strong>Tier 2: Laravel API</strong>
             <code>:8000</code>
             <span className="tier-role">Kitchen</span>
           </div>
 
-          <span className="tier-arrow" aria-hidden="true">
-            → Eloquent SQL →
-          </span>
+          <span className="tier-arrow" aria-hidden="true">→ Eloquent SQL →</span>
 
-          <div className="tier-pill">
+          <div className="tier-chip">
             <span className={`dot ${apiConnected ? 'dot-online' : 'dot-offline'}`} />
             <strong>Tier 3: Laragon MySQL</strong>
             <code>:3306</code>
@@ -157,9 +156,9 @@ export default function App() {
       {/* Main Content */}
       <main className="main-container">
         {activeView === 'flow' ? (
-          <FeatureFlowGuide />
+          <FeatureFlowGuide onOpenLiveVault={() => setActiveView('demo')} />
         ) : (
-          <>
+          <div className="vault-stack">
             <LifecycleTracer trace={lastTrace} />
 
             <div className="workspace-grid">
@@ -175,7 +174,7 @@ export default function App() {
                 loadError={loadError}
               />
             </div>
-          </>
+          </div>
         )}
       </main>
     </div>
