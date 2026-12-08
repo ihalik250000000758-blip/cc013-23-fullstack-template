@@ -12,8 +12,8 @@ A clean, beginner-friendly **Starter Template Repository** for students to **clo
 1. **Clone & Run** the starter app following the Quick Start Guide below.
 2. **Observe** the working system in **Live Product Vault** and click **Architecture Simulator (9 Steps • CRUD)** in the header to trace every real file (`categories` + `products`) from MySQL to React across `GET`, `POST`, `PUT`, and `DELETE`.
 3. **Modify & Extend (Week 3 TLAs):**
-   - **Individual TLA (Week 3):** [`TLA_Week3_Individual_Add_Supplier.md`](./TLA_Week3_Individual_Add_Supplier.md) ([PDF](./TLA_Week3_Individual_Add_Supplier.pdf)) — Add a new `suppliers` table, `GET`/`POST` endpoints (`422` guard), and a live `SuppliersPage.jsx`.
-   - **Group TLA (Week 3):** [`TLA_Week3_Group_Full_CRUD.md`](./TLA_Week3_Group_Full_CRUD.md) ([PDF](./TLA_Week3_Group_Full_CRUD.pdf)) — Implement **Full CRUD (`Create`, `Read`, `Update`, `Delete`)** in Laravel + React + MySQL with team roles and Git hygiene.
+   - **TLA 3 (Individual):** [`TLA_3_Individual_Add_Supplier.docx`](./TLA_3_Individual_Add_Supplier.docx) ([Markdown](./TLA_3_Individual_Add_Supplier.md)) — Add a new `suppliers` table, `GET`/`POST` endpoints (`422` guard), and a live `SuppliersPage.jsx`.
+   - **TLA 4 (Group):** [`TLA_4_Group_Full_CRUD.docx`](./TLA_4_Group_Full_CRUD.docx) ([Markdown](./TLA_4_Group_Full_CRUD.md)) — Implement **Full CRUD (`Create`, `Read`, `Update`, `Delete`)** in Laravel + React + MySQL with your existing group and clean Git hygiene.
 
 ---
 

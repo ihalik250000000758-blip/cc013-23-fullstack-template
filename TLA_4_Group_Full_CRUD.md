@@ -1,23 +1,25 @@
-# Week 3 Group Teaching-Learning Activity (TLA 3B)
+# TLA 4 (Group) — Week 3 Full CRUD Project
 ## Full CRUD Implementation (`Create`, `Read`, `Update`, `Delete`) in Laravel + React + MySQL
 
 **Course:** CC013.23 — Web Applications Development 2  
 **Author & Creator:** Sir Joshua M. Cister ([https://github.com/jcister](https://github.com/jcister))  
-**Activity Type:** Group Laboratory Project (3–4 Members • 90 Minutes / Lab Session)  
-**Template Repository:** `webdev2-lesson2-demo` (Laravel REST API + React/Vite + Laragon MySQL)
+**Activity Type:** Group Laboratory Project (Existing Group • 90 Minutes)  
+**Starter Template Repository:** `https://github.com/jcister/cc013-23-fullstack-template.git` (Laravel REST API + React/Vite + Laragon MySQL)
 
 > **Disclosure & Notice:** This worksheet and companion interactive platform are independent supplemental learning materials created by **Sir Joshua M. Cister** ([`github.com/jcister`](https://github.com/jcister)) and are **not an official workbook or institutional publication** of the College of Computer Studies (CCS). Provided for educational, non-commercial use under standard IT etiquette, academic integrity, and IP attribution protocols.
 
 ---
 
-### Group Roster & Role Assignment
+### Existing Group Roster & Role Assignment
+
+*Work with your **existing group** and assign the following roles among your members:*
 
 | Member Name | Assigned Role | Contribution Verified (Initials) |
 | :--- | :--- | :--- |
-| 1. | **Backend / Database Lead** *(Migrations, Models, Seeders, Validation)* | |
-| 2. | **API & Controller Lead** *(REST Endpoints, `PUT`/`DELETE`, Postman/cURL tests)* | |
-| 3. | **Frontend CRUD UI Lead** *(React Edit Modal/Form, Delete Action, State Sync)* | |
-| 4. *(Optional)* | **QA & Git Hygiene Lead** *(F5 Testing, `422` Edge Cases, Git Commits/README)* | |
+| | **Backend / Database Lead** *(Migrations, Models, Seeders, Validation)* | |
+| | **API & Controller Lead** *(REST Endpoints, `PUT`/`DELETE`, Tests)* | |
+| | **Frontend CRUD UI Lead** *(React Edit Modal/Form, Delete Action, State Sync)* | |
+| *(Optional)* | **QA & Git Hygiene Lead** *(F5 Testing, `422` Edge Cases, Git Commits/README)* | |
 
 **Section / Schedule:** ______________________ &nbsp;&nbsp; **Date:** ______________ &nbsp;&nbsp; **Group Score:** **___ / 30**
 
@@ -25,11 +27,11 @@
 
 ## 1. Learning Outcomes
 
-Following **Steps 4, 5, 6, and 8 of the Architecture Simulator (9 Steps • CRUD)** inside `http://127.0.0.1:5173`, your team will collaborate to:
-1. **Verify & Harden** complete RESTful CRUD backend endpoints (`GET`, `POST`, `PUT/PATCH`, `DELETE`) in Laravel using Eloquent Route Model Binding and server-side `422` validation.
-2. **Implement** interactive **Update (Edit)** and **Delete** workflows in React (`ProductTable.jsx` & `App.jsx`) synced cleanly with live MySQL rows via `axiosClient.js`.
-3. **Demonstrate** live telemetry (`200 OK`, `201 Created`, `422 Unprocessable Entity`) in `LifecycleTracer` + Chrome DevTools and prove all 4 CRUD mutations survive **F5** browser reloads.
-4. **Practice** ethical IT collaboration and Git hygiene (descriptive commits, zero committed `.env` / `vendor/` / `node_modules/`).
+Following **Steps 4, 5, 6, and 8 of the Architecture Simulator (9 Steps • CRUD)** inside `http://127.0.0.1:5173`, your existing group will collaborate to:
+- **Verify & Harden** complete RESTful CRUD backend endpoints (`GET`, `POST`, `PUT/PATCH`, `DELETE`) in Laravel using Eloquent Route Model Binding and server-side `422` validation.
+- **Implement** interactive **Update (Edit)** and **Delete** workflows in React (`ProductTable.jsx` & `App.jsx`) synced cleanly with live MySQL rows via `axiosClient.js`.
+- **Demonstrate** live telemetry (`200 OK`, `201 Created`, `422 Unprocessable Entity`) in `LifecycleTracer` + Chrome DevTools and prove all 4 CRUD mutations survive **F5** browser reloads.
+- **Practice** ethical IT collaboration and Git hygiene (descriptive commits, zero committed `.env` / `vendor/` / `node_modules/`).
 
 ---
 
@@ -124,66 +126,63 @@ Following **Steps 4, 5, 6, and 8 of the Architecture Simulator (9 Steps • CRUD
 #### Step 4: Implement Inline Edit (`PUT`) & Delete (`DELETE`) in `ProductTable.jsx`
 - **File Path:** `frontend/src/components/ProductTable.jsx`
 - **Task:**
-  1. Import `axiosClient` at the top:
-     ```jsx
-     import axiosClient from '../api/axiosClient';
-     ```
-  2. Accept `onProductUpdated` and `onProductDeleted` in props.
-  3. Add editing state:
-     ```jsx
-     const [editingId, setEditingId] = useState(null);
-     const [editForm, setEditForm] = useState({ category_id: '', name: '', price: '', stock: '' });
-     const [editError, setEditError] = useState('');
-     ```
-  4. Add three handlers inside `ProductTable`:
-     ```jsx
-     function startEdit(product) {
-       setEditingId(product.id);
-       setEditError('');
-       setEditForm({
-         category_id: String(product.category_id),
-         name: product.name,
-         price: String(product.price),
-         stock: String(product.stock),
-       });
-     }
+  - Import `axiosClient` at the top: `import axiosClient from '../api/axiosClient';`
+  - Accept `onProductUpdated` and `onProductDeleted` in props.
+  - Add editing state:
+    ```jsx
+    const [editingId, setEditingId] = useState(null);
+    const [editForm, setEditForm] = useState({ category_id: '', name: '', price: '', stock: '' });
+    const [editError, setEditError] = useState('');
+    ```
+  - Add three handlers inside `ProductTable`:
+    ```jsx
+    function startEdit(product) {
+      setEditingId(product.id);
+      setEditError('');
+      setEditForm({
+        category_id: String(product.category_id),
+        name: product.name,
+        price: String(product.price),
+        stock: String(product.stock),
+      });
+    }
 
-     async function handleSaveUpdate(id) {
-       setEditError('');
-       try {
-         const res = await axiosClient.put(`/products/${id}`, {
-           category_id: Number(editForm.category_id),
-           name: editForm.name,
-           price: editForm.price,
-           stock: editForm.stock,
-         });
-         if (onProductUpdated) onProductUpdated(res.data);
-         setEditingId(null);
-       } catch (err) {
-         if (err.response?.status === 422) {
-           setEditError(err.response.data?.message || '422 Validation failed while updating.');
-         }
-       }
-     }
+    async function handleSaveUpdate(id) {
+      setEditError('');
+      try {
+        const res = await axiosClient.put(`/products/${id}`, {
+          category_id: Number(editForm.category_id),
+          name: editForm.name,
+          price: editForm.price,
+          stock: editForm.stock,
+        });
+        if (onProductUpdated) onProductUpdated(res.data);
+        setEditingId(null);
+      } catch (err) {
+        if (err.response?.status === 422) {
+          setEditError(err.response.data?.message || '422 Validation failed while updating.');
+        }
+      }
+    }
 
-     async function handleDelete(product) {
-       if (!window.confirm(`Delete "${product.name}" from MySQL permanently?`)) return;
-       await axiosClient.delete(`/products/${product.id}`);
-       if (onProductDeleted) onProductDeleted(product.id);
-     }
-     ```
-  5. Add an **`Actions`** column (`<th>Actions</th>`) to `.products-table`:
-     - When `editingId === product.id`, render inline `<input>` / `<select>` controls plus **Save (`PUT`)** and **Cancel** buttons.
-     - Otherwise, render **Edit** (`startEdit(product)`) and **Delete** (`handleDelete(product)`) buttons.
-     - Render `{editError && <div className="alert alert-error">{editError}</div>}` above the table so invalid updates showcase **`422 Unprocessable Entity`**!
+    async function handleDelete(product) {
+      if (!window.confirm(`Delete "${product.name}" from MySQL permanently?`)) return;
+      await axiosClient.delete(`/products/${product.id}`);
+      if (onProductDeleted) onProductDeleted(product.id);
+    }
+    ```
+  - Add an **`Actions`** column (`<th>Actions</th>`) to `.products-table`:
+    - When `editingId === product.id`, render inline `<input>` / `<select>` controls plus **Save (`PUT`)** and **Cancel** buttons.
+    - Otherwise, render **Edit** (`startEdit(product)`) and **Delete** (`handleDelete(product)`) buttons.
+    - Render `{editError && <div className="alert alert-error">{editError}</div>}` above the table so invalid updates showcase **`422 Unprocessable Entity`**!
 - **Checkpoint:** `[ ]` Clicking **Edit** → changing price → clicking **Save** shows **`PUT 200 OK`** in `LifecycleTracer`!
 
 ---
 
-### Phase 3 — Group Domain Extension *(Full Team Collaboration)*
+### Phase 3 — Group Domain Extension *(Full Existing Team Collaboration)*
 
 #### Step 5: Extend Full CRUD to `Suppliers` *(or Instructor-Approved Table)*
-Apply the exact same Full CRUD (`GET`, `POST`, `PUT`, `DELETE` + `422` validation) to your `suppliers` resource from Individual TLA 3A (or an instructor-approved group table linked to a parent table):
+Apply the exact same Full CRUD (`GET`, `POST`, `PUT`, `DELETE` + `422` validation) to your `suppliers` resource from TLA 3 (or an instructor-approved group table linked to a parent table):
 - [ ] `SupplierController.php` implements `index()`, `store()`, `update()`, and `destroy()`.
 - [ ] `SuppliersPage.jsx` supports creating, listing, editing (`PUT /api/suppliers/{id}`), and deleting (`DELETE /api/suppliers/{id}`) rows live in MySQL.
 
@@ -202,26 +201,28 @@ Open Chrome with **DevTools → Network → Fetch/XHR** and `LifecycleTracer` vi
 
 ## 4. Group Reflection Questions
 
-1. Why do we use `.map()` to update React state after a `PUT` request, but `.filter()` after a `DELETE` request?
-   > *Answer:* ___________________________________________________________________________
+- **Question A:** Why do we use `.map()` to update React state after a `PUT` request, but `.filter()` after a `DELETE` request?
+  > *Answer:* ___________________________________________________________________________
 
-2. Explain how Laravel's **Route Model Binding** (`public function update(Request $request, Product $product)`) works when React calls `PUT /api/products/12`. What HTTP status is returned if product ID `9999` does not exist?
-   > *Answer:* ___________________________________________________________________________
+- **Question B:** Explain how Laravel's **Route Model Binding** (`public function update(Request $request, Product $product)`) works when React calls `PUT /api/products/12`. What HTTP status is returned if product ID `9999` does not exist?
+  > *Answer:* ___________________________________________________________________________
 
-3. How did your group divide work across Git commits while keeping `.env` secrets private and avoiding merge conflicts?
-   > *Answer:* ___________________________________________________________________________
+- **Question C:** How did your existing group divide work across Git commits while keeping `.env` secrets private and avoiding merge conflicts?
+  > *Answer:* ___________________________________________________________________________
 
 ---
 
 ## 5. Group Grading Rubric (30 Points)
 
+Upload to **TLA 4** on Google Classroom *(one submission per existing group; list all member names)*:
+
 | Criteria | Excellent (6 pts) | Proficient (4 pts) | Needs Work (2 pts) |
 | :--- | :--- | :--- | :--- |
-| **1. Backend Full CRUD & Validation** | `index`, `store`, `update`, `destroy` all work cleanly with strict `422` validation and proper `200`/`201` codes. | All 4 endpoints work, minor validation gaps on `update`. | Missing `update` or `destroy`, or `500` errors. |
-| **2. Frontend Update (`PUT`) UX** | Inline edit or modal updates MySQL via `PUT`, displays `422` errors cleanly, and syncs React state via `.map()`. | Updates DB but requires manual refresh or misses `422` feedback. | Edit UI broken or hardcoded. |
-| **3. Frontend Delete (`DELETE`) UX** | Delete includes confirmation, calls `DELETE`, removes row via `.filter()`, and persists across `F5`. | Deletes from DB but lacks confirmation or immediate UI sync. | Delete fails or does not persist. |
-| **4. Group Extension (2nd Resource)** | Full CRUD successfully extended to `Suppliers` (or approved table) with clean relational structure. | Partial CRUD on 2nd resource (e.g., only Read + Create). | Extension missing or broken. |
-| **5. QA Proofs, Git Hygiene & Etiquette** | All 5 screenshots, accurate reflections, balanced team roles, clean `git status` (no `.env`/`vendor/`), proper IP attribution. | Minor missing proof or uneven commit history. | Pushed `.env`, missing screenshots, or no role division. |
+| **Backend Full CRUD & Validation** | `index`, `store`, `update`, `destroy` all work cleanly with strict `422` validation and proper `200`/`201` codes. | All 4 endpoints work, minor validation gaps on `update`. | Missing `update` or `destroy`, or `500` errors. |
+| **Frontend Update (`PUT`) UX** | Inline edit or modal updates MySQL via `PUT`, displays `422` errors cleanly, and syncs React state via `.map()`. | Updates DB but requires manual refresh or misses `422` feedback. | Edit UI broken or hardcoded. |
+| **Frontend Delete (`DELETE`) UX** | Delete includes confirmation, calls `DELETE`, removes row via `.filter()`, and persists across `F5`. | Deletes from DB but lacks confirmation or immediate UI sync. | Delete fails or does not persist. |
+| **Group Extension (2nd Resource)** | Full CRUD successfully extended to `Suppliers` (or approved table) with clean relational structure. | Partial CRUD on 2nd resource (e.g., only Read + Create). | Extension missing or broken. |
+| **QA Proofs, Git Hygiene & Etiquette** | All 5 screenshots, accurate reflections, balanced team roles, clean `git status` (no `.env`/`vendor/`), proper IP attribution. | Minor missing proof or uneven commit history. | Pushed `.env`, missing screenshots, or no role division. |
 
 ---
 

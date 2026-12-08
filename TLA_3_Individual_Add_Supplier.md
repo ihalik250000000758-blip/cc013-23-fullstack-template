@@ -1,10 +1,10 @@
-# Week 3 Individual Teaching-Learning Activity (TLA 3A)
-## Full-Stack Feature Simulation: Adding a New Table (`suppliers`) to a Live React Page
+# TLA 3 (Individual) — Week 3 Full-Stack Simulation
+## Adding a New Table (`suppliers`) to a Live React Page
 
 **Course:** CC013.23 — Web Applications Development 2  
 **Author & Creator:** Sir Joshua M. Cister ([https://github.com/jcister](https://github.com/jcister))  
 **Activity Type:** Individual Laboratory Simulation (45–60 Minutes)  
-**Template Repository:** `webdev2-lesson2-demo` (Laravel REST API + React/Vite + Laragon MySQL)
+**Starter Template Repository:** `https://github.com/jcister/cc013-23-fullstack-template.git` (Laravel REST API + React/Vite + Laragon MySQL)
 
 > **Disclosure & Notice:** This worksheet and companion interactive platform are independent supplemental learning materials created by **Sir Joshua M. Cister** ([`github.com/jcister`](https://github.com/jcister)) and are **not an official workbook or institutional publication** of the College of Computer Studies (CCS). Provided for educational, non-commercial use under standard IT etiquette, academic integrity, and IP attribution protocols.
 
@@ -19,16 +19,16 @@
 ## 1. Learning Outcomes
 
 After observing the **Live Product Vault** and **Architecture Simulator (9 Steps • CRUD)** inside `http://127.0.0.1:5173`, you will independently extend this template repository to:
-1. **Create** a new MySQL table (`suppliers`) using a Laravel Migration, Eloquent Model, Factory, and Seeder (`Tier 3 ↔ Tier 2`).
-2. **Expose** RESTful JSON endpoints (`GET /api/suppliers`, `POST /api/suppliers`) with server-side validation (`200 OK`, `201 Created`, `422 Unprocessable Entity`).
-3. **Build & Connect** a brand-new React view (`SuppliersPage.jsx`) wired into `App.jsx` via the shared `axiosClient.js`—with **zero hardcoded mock JSON**—and prove persistence via the **F5 Refresh Test**.
+- **Create** a new MySQL table (`suppliers`) using a Laravel Migration, Eloquent Model, Factory, and Seeder (`Tier 3 ↔ Tier 2`).
+- **Expose** RESTful JSON endpoints (`GET /api/suppliers`, `POST /api/suppliers`) with server-side validation (`200 OK`, `201 Created`, `422 Unprocessable Entity`).
+- **Build & Connect** a brand-new React view (`SuppliersPage.jsx`) wired into `App.jsx` via the shared `axiosClient.js`—with **zero hardcoded mock JSON**—and prove persistence via the **F5 Refresh Test**.
 
 ---
 
 ## 2. Scenario — *"Adding a Suppliers Directory to the Kitchen"*
 
-Your cloned template repo (`webdev2-lesson2-demo`) already runs `categories` + `products`.  
-Using the **exact same Restaurant Kitchen pattern** shown in **Steps 1–7 of the Architecture Simulator**, build a **Suppliers Directory** (`suppliers` table: `id`, `company_name`, `contact_email`, `city`, `timestamps`) and connect it to a new **Suppliers** tab in the top navigation bar.
+Your cloned template repo (`cc013-23-fullstack-template`) already runs `categories` + `products`.  
+Using the **exact same Restaurant Kitchen pattern** shown in **Steps 1–7 of the Architecture Simulator**, build a **Suppliers Directory** (`suppliers` table: `id`, `company_name`, `contact_email`, `city`, `timestamps`) and connect it to a new **Suppliers Directory** tab in the top navigation bar.
 
 ```text
 Tier 3: MySQL (:3306)   ──►   Tier 2: Laravel API (:8000)   ──►   Tier 1: React SPA (:5173)
@@ -41,8 +41,8 @@ Tier 3: MySQL (:3306)   ──►   Tier 2: Laravel API (:8000)   ──►   Ti
 
 ## 3. Pre-Flight Checklist (Clone & Observe — 5 Minutes)
 
-- [ ] Clone the template repository and open `webdev2-lesson2-demo/` in VS Code.
-- [ ] **Laragon:** Click **Start All** (MySQL active on port `3306`) and ensure `webdev2_app` schema exists.
+- [ ] Click **Use this template** on `https://github.com/jcister/cc013-23-fullstack-template` (or run `git clone https://github.com/jcister/cc013-23-fullstack-template.git`) and open the folder in VS Code.
+- [ ] **Laragon:** Click **Start All** (MySQL active on port `3306`) and confirm `webdev2_app` schema exists.
 - [ ] **Terminal 1 (`/backend`):** Run `composer install`, copy `.env.example` to `.env`, run `php artisan key:generate`, `php artisan db:show`, `php artisan migrate:fresh --seed`, and `php artisan serve`.
 - [ ] **Terminal 2 (`/frontend`):** Run `npm install`, copy `.env.example` to `.env`, and run `npm run dev`.
 - [ ] Open `http://127.0.0.1:5173` and review **Architecture Simulator (9 Steps • CRUD)** (Steps 1–7) before editing.
@@ -306,23 +306,9 @@ Tier 3: MySQL (:3306)   ──►   Tier 2: Laravel API (:8000)   ──►   Ti
 ### Step 8 — Wire into `App.jsx` & Run the Live Verification Tests
 - **File Path:** `frontend/src/App.jsx`
 - **Task:**
-  1. Import `SuppliersPage` at the top:
-     ```jsx
-     import SuppliersPage from './components/SuppliersPage';
-     ```
-  2. Inside `<nav className="view-switcher">`, add a third button:
-     ```jsx
-     <button
-       type="button"
-       role="tab"
-       aria-selected={activeView === 'suppliers'}
-       className={`switch-btn ${activeView === 'suppliers' ? 'switch-active' : ''}`}
-       onClick={() => setActiveView('suppliers')}
-     >
-       Suppliers Directory
-     </button>
-     ```
-  3. Inside `<main className="main-container">`, render `<SuppliersPage />` when `activeView === 'suppliers'`.
+  - Import `SuppliersPage` at the top: `import SuppliersPage from './components/SuppliersPage';`
+  - Inside `<nav className="view-switcher">`, add a third button for **Suppliers Directory** (`setActiveView('suppliers')`).
+  - Inside `<main className="main-container">`, render `<SuppliersPage />` when `activeView === 'suppliers'`.
 - **Live Verification Tests (Chrome DevTools → Network → Fetch/XHR):**
   - [ ] **Test A (Invalid — 422 Guard):** Submit an empty company name & invalid email (`"not-an-email"`). Confirm red **`422 Unprocessable Entity`** displays under the form and in DevTools. *(Screenshot #2)*
   - [ ] **Test B (Valid — 201 Created):** Submit `"Davao Tech Hub"`, `"sales@davaotech.ph"`, `"Davao City"`. Confirm **`201 Created`**.
@@ -332,31 +318,32 @@ Tier 3: MySQL (:3306)   ──►   Tier 2: Laravel API (:8000)   ──►   Ti
 
 ## 5. Individual Reflection Questions
 
-1. In our Restaurant Kitchen analogy, what happens if you forget **Step 5 (`routes/api.php`)** even though your Migration, Model, and Controller are correct?
-   > *Answer:* ___________________________________________________________________________
+- **Question A:** In our Restaurant Kitchen analogy, what happens if you forget **Step 5 (`routes/api.php`)** even though your Migration, Model, and Controller are correct?
+  > *Answer:* ___________________________________________________________________________
 
-2. During **Test A**, which component rejected your invalid email with **`422 Unprocessable Entity`** *before* MySQL was touched?
-   > *Answer:* ___________________________________________________________________________
+- **Question B:** During **Test A**, which component rejected your invalid email with **`422 Unprocessable Entity`** *before* MySQL was touched?
+  > *Answer:* ___________________________________________________________________________
 
-3. Run `git status` inside `/backend`. Why does IT & security etiquette forbid committing `.env` and `vendor/` to GitHub?
-   > *Answer:* ___________________________________________________________________________
+- **Question C:** Run `git status` inside `/backend`. Why does IT & security etiquette forbid committing `.env` and `vendor/` to GitHub?
+  > *Answer:* ___________________________________________________________________________
 
 ---
 
 ## 6. Submission Proof & Grading Rubric (20 Points)
 
-Submit your **4 Screenshots** + **Reflection Answers**:
-1. `php artisan route:list --path=api` showing `api/suppliers`
-2. React UI + DevTools showing **`422 Unprocessable Entity`**
-3. React UI after **F5** refresh showing your saved supplier (`201 Created`)
-4. MySQL Workbench / VS Code Database Client showing `SELECT * FROM suppliers;`
+Upload to **TLA 3** on Google Classroom:
+- Screenshot of `php artisan route:list --path=api` showing `api/suppliers`
+- Screenshot of React UI + DevTools showing **`422 Unprocessable Entity`**
+- Screenshot of React UI after **F5** refresh showing your saved supplier (`201 Created`)
+- Screenshot of MySQL Workbench / VS Code Database Client showing `SELECT * FROM suppliers;`
+- Completed reflection answers
 
 | Criteria | Excellent (5 pts) | Developing (3 pts) | Needs Work (1 pt) |
 | :--- | :--- | :--- | :--- |
-| **1. Database & Seeding (Steps 1–3)** | Migration, `$fillable`, Factory, and Seeder run cleanly via `migrate:fresh --seed` (10 rows in MySQL). | Table created, minor issue in seeding or `$fillable`. | Table missing or migration errors. |
-| **2. API & 422 Validation (Steps 4–5)** | `GET` (`200`), `POST` (`201`), and `422` validation guard all work cleanly via `routes/api.php`. | Endpoints work, incomplete validation or status codes. | API returns `404` or `500`. |
-| **3. React UI & F5 Test (Steps 6–8)** | `SuppliersPage.jsx` loads live MySQL rows, inserts row, displays `422` errors, and survives `F5`. | Displays rows, form submit or refresh fails. | Hardcoded mock data or broken UI. |
-| **4. Git Hygiene & Reflection** | All 3 reflections accurate; `git status` confirms `.env` and `vendor/` are ignored. | Partial reflections or missing screenshot proof. | Missing reflection or committed `.env`. |
+| **Database & Seeding (Steps 1–3)** | Migration, `$fillable`, Factory, and Seeder run cleanly via `migrate:fresh --seed` (10 rows in MySQL). | Table created, minor issue in seeding or `$fillable`. | Table missing or migration errors. |
+| **API & 422 Validation (Steps 4–5)** | `GET` (`200`), `POST` (`201`), and `422` validation guard all work cleanly via `routes/api.php`. | Endpoints work, incomplete validation or status codes. | API returns `404` or `500`. |
+| **React UI & F5 Test (Steps 6–8)** | `SuppliersPage.jsx` loads live MySQL rows, inserts row, displays `422` errors, and survives `F5`. | Displays rows, form submit or refresh fails. | Hardcoded mock data or broken UI. |
+| **Git Hygiene & Reflection** | All 3 reflections accurate; `git status` confirms `.env` and `vendor/` are ignored. | Partial reflections or missing screenshot proof. | Missing reflection or committed `.env`. |
 
 ---
 

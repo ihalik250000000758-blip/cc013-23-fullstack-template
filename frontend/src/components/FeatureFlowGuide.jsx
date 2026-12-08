@@ -247,16 +247,16 @@ await axiosClient.delete(\`/products/\${id}\`);            // DELETE (200 OK)`,
     analogyTitle: 'Modify Order & Cancel Dish (Group TLA)',
     headline: 'Complete Full CRUD: Update (PUT) & Delete (DELETE)',
     story:
-      'Your backend `ProductController` ALREADY has working `update()` (`PUT /api/products/{id}`) and `destroy()` (`DELETE /api/products/{id}`) endpoints! In the **Week 3 Group TLA**, your team wires Edit & Delete controls in React.',
+      'Your backend `ProductController` ALREADY has working `update()` (`PUT /api/products/{id}`) and `destroy()` (`DELETE /api/products/{id}`) endpoints! In **TLA 4 (Group)**, your existing group wires Edit & Delete controls in React.',
     keyIdea:
       'After `PUT` succeeds, update React state with `.map(p => p.id === updated.id ? updated : p)`. After `DELETE` succeeds, remove it with `.filter(p => p.id !== id)`.',
     folderPath: 'backend/app/Http/Controllers/ProductController.php + frontend/src/components/ProductTable.jsx',
     treeLines: [
-      'Full CRUD Wiring (Week 3 Group TLA):',
+      'Full CRUD Wiring (TLA 4 Group Lab):',
       '  ├─ backend/.../ProductController.php  ◀ update() & destroy() READY',
       '  └─ frontend/.../ProductTable.jsx      ◀ Add Edit Modal & Delete Button',
     ],
-    command: '# Follow TLA_Week3_Group_Full_CRUD.md to implement Edit & Delete UI!',
+    command: '# Follow TLA_4_Group_Full_CRUD.docx (.md) to implement Edit & Delete UI!',
     codeTitle: 'Full CRUD React + Laravel Pattern (PUT & DELETE)',
     code: `// UPDATE (PUT /api/products/{id}) -> returns 200 OK updated JSON
 const res = await axiosClient.put(\`/products/\${id}\`, { name, price, stock });
@@ -277,24 +277,24 @@ setProducts((prev) => prev.filter((p) => p.id !== id));`,
     analogyTitle: 'Observe → Clone → Build!',
     headline: 'Run the F5 Test, then launch Week 3 TLAs',
     story:
-      'Test **Live Product Vault** first (Add → F5 → verify in MySQL). Then apply this exact architecture to your two Week 3 worksheets: **Individual TLA** (Add `Suppliers` table & page) and **Group TLA** (Full CRUD: Create, Read, Update, Delete)!',
+      'Test **Live Product Vault** first (Add → F5 → verify in MySQL). Then apply this exact architecture to your two worksheets: **TLA 3 (Individual)** (Add `Suppliers` table & page) and **TLA 4 (Group)** (Full CRUD: Create, Read, Update, Delete)!',
     keyIdea:
       'Always verify `git status` before pushing: `.env`, `vendor/`, and `node_modules/` must NEVER be committed (IT & Security Etiquette).',
-    folderPath: 'TLA_Week3_Individual_Add_Supplier.md & TLA_Week3_Group_Full_CRUD.md',
+    folderPath: 'TLA_3_Individual_Add_Supplier.docx & TLA_4_Group_Full_CRUD.docx',
     treeLines: [
-      'webdev2-lesson2-demo/',
-      '  ├─ TLA_Week3_Individual_Add_Supplier.md (.pdf)  ◀ Individual Lab',
-      '  └─ TLA_Week3_Group_Full_CRUD.md (.pdf)          ◀ Group Full CRUD Lab',
+      'cc013-23-fullstack-template/',
+      '  ├─ TLA_3_Individual_Add_Supplier.docx (.md)  ◀ TLA 3 Individual',
+      '  └─ TLA_4_Group_Full_CRUD.docx (.md)          ◀ TLA 4 Group Full CRUD',
     ],
     command: 'php artisan serve   # Terminal 1  |  npm run dev   # Terminal 2',
-    codeTitle: 'Week 3 Activity Roadmap',
+    codeTitle: 'TLA 3 & TLA 4 Roadmap',
     code: `// 1. Observe: Live Product Vault + Architecture Simulator (Steps 1–9)
-// 2. Week 3 Individual TLA:
+// 2. TLA 3 (Individual):
 //    Build \`suppliers\` table + GET/POST API + SuppliersPage.jsx + F5 Test
-// 3. Week 3 Group TLA:
+// 3. TLA 4 (Group):
 //    Build FULL CRUD (Create, Read, Update, Delete) with 422 Guard & F5 Test`,
     checkpoint:
-      'Click "Open Live Product Vault" to test the live app before starting Week 3 TLAs!',
+      'Click "Open Live Product Vault" to test the live app before starting TLA 3 & TLA 4!',
     metrics: { table: 'webdev2_app ✓', rows: '25+ live', endpoint: 'All 4 Verbs', crud: 'FULL CRUD ✓' },
   },
 ];
