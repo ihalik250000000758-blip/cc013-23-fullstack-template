@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import axiosClient, { setTraceListener } from './api/axiosClient';
+import FeatureFlowGuide from './components/FeatureFlowGuide';
 import LifecycleTracer from './components/LifecycleTracer';
 import ProductForm from './components/ProductForm';
 import ProductTable from './components/ProductTable';
@@ -12,6 +13,7 @@ import ProductTable from './components/ProductTable';
  * Laragon MySQL (:3306) via our Laravel REST API (:8000).
  */
 export default function App() {
+  const [activeView, setActiveView] = useState('demo');
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -85,14 +87,37 @@ export default function App() {
           </div>
 
           <div className="hero-actions">
-            <button
-              type="button"
-              className="btn btn-gold"
-              onClick={fetchProducts}
-              disabled={loading}
-            >
-              {loading ? 'Reloading...' : 'Reload Products (GET /api/products)'}
-            </button>
+            <div className="view-switcher" role="tablist" aria-label="App View Mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'demo'}
+                className={`switch-btn ${activeView === 'demo' ? 'switch-active' : ''}`}
+                onClick={() => setActiveView('demo')}
+              >
+                Live Product Vault
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'flow'}
+                className={`switch-btn ${activeView === 'flow' ? 'switch-active' : ''}`}
+                onClick={() => setActiveView('flow')}
+              >
+                Build Flow Simulator (8 Steps)
+              </button>
+            </div>
+
+            {activeView === 'demo' && (
+              <button
+                type="button"
+                className="btn btn-gold"
+                onClick={fetchProducts}
+                disabled={loading}
+              >
+                {loading ? 'Reloading...' : 'Reload Products (GET /api/products)'}
+              </button>
+            )}
           </div>
         </div>
 
@@ -131,21 +156,27 @@ export default function App() {
 
       {/* Main Content */}
       <main className="main-container">
-        <LifecycleTracer trace={lastTrace} />
+        {activeView === 'flow' ? (
+          <FeatureFlowGuide />
+        ) : (
+          <>
+            <LifecycleTracer trace={lastTrace} />
 
-        <div className="workspace-grid">
-          <ProductForm
-            categories={categories}
-            onProductCreated={handleProductCreated}
-          />
+            <div className="workspace-grid">
+              <ProductForm
+                categories={categories}
+                onProductCreated={handleProductCreated}
+              />
 
-          <ProductTable
-            products={products}
-            categories={categories}
-            loading={loading}
-            loadError={loadError}
-          />
-        </div>
+              <ProductTable
+                products={products}
+                categories={categories}
+                loading={loading}
+                loadError={loadError}
+              />
+            </div>
+          </>
+        )}
       </main>
     </div>
   );

@@ -707,3 +707,545 @@ code {
   border-radius: 10px;
   border: 1px dashed var(--border);
 }
+
+/* ==========================================================================
+   Header View Switcher & Animated Feature Flow Simulator Styles
+   ========================================================================== */
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.view-switcher {
+  display: inline-flex;
+  background: rgba(10, 14, 63, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  padding: 0.22rem;
+  gap: 0.22rem;
+}
+
+.switch-btn {
+  border: none;
+  background: transparent;
+  color: #cfd6f6;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.46rem 0.85rem;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.switch-btn:hover {
+  color: #ffffff;
+}
+
+.switch-active {
+  background: #ffffff;
+  color: var(--navy);
+  box-shadow: 0 2px 6px rgba(10, 14, 63, 0.2);
+}
+
+.flow-guide-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.flow-header-card {
+  border-top: 4px solid var(--royal);
+}
+
+.flow-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.flow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.btn-xs {
+  padding: 0.22rem 0.55rem;
+  font-size: 0.74rem;
+}
+
+/* 8-Step Clickable Stepper */
+.stepper-track {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+@media (max-width: 960px) {
+  .stepper-track {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .stepper-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stepper-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.55rem 0.35rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #f8faff;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.stepper-node:hover {
+  transform: translateY(-2px);
+  border-color: var(--royal);
+}
+
+.stepper-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: #e5eaf8;
+  color: var(--muted);
+}
+
+.stepper-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.stepper-done {
+  background: var(--green-bg);
+  border-color: #a7e6c4;
+}
+
+.stepper-done .stepper-circle {
+  background: var(--green-text);
+  color: #ffffff;
+}
+
+.stepper-done .stepper-label {
+  color: var(--green-text);
+}
+
+.stepper-current {
+  background: #eef2ff;
+  border-color: var(--royal);
+  box-shadow: 0 0 0 3px rgba(18, 24, 200, 0.14);
+}
+
+.stepper-current .stepper-circle {
+  background: var(--royal);
+  color: #ffffff;
+}
+
+.stepper-current .stepper-label {
+  color: var(--navy);
+}
+
+/* Animated 3-Tier Architecture Stage */
+.stage-card {
+  background: linear-gradient(135deg, #0a0e3f 0%, #111863 100%);
+  color: #ffffff;
+  border-color: #1f2880;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1fr 130px 1fr 130px 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@media (max-width: 920px) {
+  .stage-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tier-box {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.tier-box-active {
+  background: rgba(245, 174, 17, 0.13);
+  border-color: var(--gold);
+  box-shadow: 0 0 22px rgba(245, 174, 17, 0.28);
+  transform: translateY(-2px);
+}
+
+.tier-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-bottom: 0.2rem;
+}
+
+.tier-box h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.tier-analogy {
+  margin: 0.15rem 0 0.65rem;
+  font-size: 0.8rem;
+  color: #cfd6f6;
+}
+
+.tier-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip-muted,
+.chip-highlight {
+  font-family: Consolas, monospace;
+  font-size: 0.72rem;
+  padding: 0.16rem 0.45rem;
+  border-radius: 6px;
+}
+
+.chip-muted {
+  background: rgba(255, 255, 255, 0.09);
+  color: #c5cef2;
+}
+
+.chip-highlight {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 800;
+  animation: pulseBadge 1.4s ease-in-out infinite;
+}
+
+/* Animated Connecting Pipes */
+.flow-pipe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  opacity: 0.4;
+  transition: opacity 0.25s ease;
+}
+
+.pipe-active {
+  opacity: 1;
+}
+
+.pipe-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.pipe-sublabel {
+  font-size: 0.68rem;
+  color: #b7c2ef;
+}
+
+.pipe-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.pipe-active .pipe-track {
+  background: rgba(245, 174, 17, 0.3);
+}
+
+.pipe-packet {
+  display: none;
+}
+
+.pipe-active .pipe-packet {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: -35%;
+  width: 38%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--gold), #ffffff);
+  animation: travelPacket 1.5s linear infinite;
+}
+
+@keyframes travelPacket {
+  0% {
+    left: -38%;
+  }
+  100% {
+    left: 105%;
+  }
+}
+
+@keyframes pulseBadge {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(245, 174, 17, 0.55);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 6px rgba(245, 174, 17, 0);
+  }
+}
+
+@keyframes stepFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.step-animate-in {
+  animation: stepFadeSlide 0.26s ease-out;
+}
+
+/* Active Step Deep-Dive Card */
+.step-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.step-counter-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: var(--navy);
+  color: #ffffff;
+  padding: 0.2rem 0.58rem;
+  border-radius: 999px;
+}
+
+.analogy-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #fff4db;
+  color: #92400e;
+  border: 1px solid #f7d683;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+}
+
+.tier-mini-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #eef2ff;
+  color: var(--royal);
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+}
+
+.step-headline {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--navy);
+}
+
+.step-story {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.step-detail-grid {
+  margin-top: 1.15rem;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1.1rem;
+}
+
+@media (max-width: 900px) {
+  .step-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.detail-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.info-box {
+  background: #f8faff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.8rem 0.9rem;
+}
+
+.info-box-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.info-box-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--royal);
+  margin-bottom: 0.4rem;
+  display: block;
+}
+
+.info-box-row .info-box-title {
+  margin-bottom: 0;
+}
+
+.path-banner {
+  display: block;
+  background: #eef2ff;
+  color: var(--navy);
+  padding: 0.4rem 0.6rem;
+  border-radius: 7px;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.folder-tree {
+  margin: 0.6rem 0 0;
+  font-family: Consolas, 'Fira Code', monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--navy);
+  overflow-x: auto;
+}
+
+.cmd-box {
+  margin: 0;
+  background: #0d1247;
+  color: #f5ae11;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  font-family: Consolas, 'Fira Code', monospace;
+  font-size: 0.82rem;
+  overflow-x: auto;
+}
+
+.handoff-box {
+  background: #f0f4ff;
+  border-left: 4px solid var(--royal);
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--navy);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.code-panel {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #20286b;
+  background: #080b2c;
+}
+
+.code-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  background: #131a58;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.code-panel-header code {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--gold);
+}
+
+.code-panel-pre {
+  margin: 0;
+  padding: 0.9rem;
+  color: #e4eaff;
+  font-family: Consolas, 'Fira Code', monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+
+.checkpoint-box {
+  background: var(--green-bg);
+  border: 1px solid #a7e6c4;
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  color: var(--green-text);
+}
+
+.checkpoint-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.2rem;
+}
+
+.checkpoint-box p {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.step-footer-nav {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.footer-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
