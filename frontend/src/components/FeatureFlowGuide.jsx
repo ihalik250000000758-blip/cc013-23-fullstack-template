@@ -1,24 +1,27 @@
 import { useEffect, useState } from 'react';
+import KitchenCanvas from './KitchenCanvas';
 
 /**
- * FeatureFlowGuide — Interactive Animated Step-by-Step Lecture Simulator
+ * FeatureFlowGuide — Interactive Step-by-Step Animated Lecture Stage
+ * Styled after designed-to-scale.vercel.app for maximum classroom clarity.
  *
- * Demonstrates the exact 8-step journey from creating a new MySQL table
- * (`suppliers`) all the way to displaying a new live React page on :5173,
- * mapped directly to our Restaurant Kitchen (3-Tier MVC) analogy.
- *
- * Supports: Previous / Next buttons, Keyboard Left/Right arrows,
- * Auto-Play mode, clickable step timeline, and one-click command copy.
+ * Keyboard Shortcuts:
+ *   ← / →  : Previous / Next Step
+ *   R      : Replay current step animation
+ *   Space  : Pause / Resume animation
  */
 const FLOW_STEPS = [
   {
     step: 1,
-    tier: 'tier3',
-    tierLabel: 'Tier 3 + Tier 2 Blueprint',
-    analogyTitle: 'Kitchen Blueprint',
-    analogyRole: 'Database Migration',
+    tag: 'BLUEPRINT',
+    tagTone: 'blue',
     shortTitle: 'Migration',
-    headline: 'Step 1: Design the New Table Blueprint (Migration)',
+    analogyTitle: 'Kitchen Blueprint',
+    headline: 'Draw the table blueprint first',
+    story:
+      'Before storing a single supplier in MySQL (The Pantry Vault), Laravel draws a version-controlled blueprint. One Artisan command creates the Model, Migration, and Factory together.',
+    keyIdea:
+      'Never create tables manually in phpMyAdmin or Workbench! Migrations let every teammate rebuild the exact same database with one command.',
     folderPath: 'backend/database/migrations/xxxx_create_suppliers_table.php',
     treeLines: [
       'backend/',
@@ -27,8 +30,6 @@ const FLOW_STEPS = [
       '          └─ 2026_xx_xx_create_suppliers_table.php  ◀ EDIT HERE',
     ],
     command: 'php artisan make:model Supplier -mf',
-    story:
-      'Before storing any new ingredients in the Pantry (MySQL), the architect draws a blueprint. One Artisan command generates the Model, Migration, and Factory together.',
     codeTitle: 'database/migrations/*_create_suppliers_table.php',
     code: `Schema::create('suppliers', function (Blueprint $table) {
     $table->id();
@@ -37,20 +38,20 @@ const FLOW_STEPS = [
     $table->string('city', 80);
     $table->timestamps();
 });`,
-    handoffFrom: 'Instructor / Feature Requirement ("We need to track Suppliers")',
-    handoffTo: 'Step 2: Supplier Model (Pantry Manager) maps to this exact table',
-    checkpoint:
-      'Confirm the migration file exists in backend/database/migrations/ before running migrate.',
-    activePacket: 'blueprint',
+    checkpoint: 'Confirm down() calls Schema::dropIfExists("suppliers").',
+    metrics: { table: 'suppliers (draft)', rows: '0', endpoint: '—', ui: 'Not wired' },
   },
   {
     step: 2,
-    tier: 'tier2',
-    tierLabel: 'Tier 2: Laravel Kitchen',
-    analogyTitle: 'The Pantry Manager',
-    analogyRole: 'Eloquent Model',
+    tag: 'ORM MODEL',
+    tagTone: 'purple',
     shortTitle: 'Model',
-    headline: 'Step 2: Whitelist Columns in the Eloquent Model',
+    analogyTitle: 'The Pantry Manager',
+    headline: 'Hire the Pantry Manager ($fillable)',
+    story:
+      'Your Eloquent Model (`Supplier.php`) translates PHP calls into safe parameterized SQL. Adding `$fillable` whitelists which columns are safe to mass-assign via `Supplier::create()`.',
+    keyIdea:
+      'Without `$fillable`, Laravel throws a MassAssignmentException to protect your database from unexpected fields sent in a POST request.',
     folderPath: 'backend/app/Models/Supplier.php',
     treeLines: [
       'backend/',
@@ -60,9 +61,7 @@ const FLOW_STEPS = [
       '          ├─ Product.php',
       '          └─ Supplier.php  ◀ EDIT HERE',
     ],
-    command: '# Already generated in Step 1 by: php artisan make:model Supplier -mf',
-    story:
-      'The Pantry Manager (Eloquent Model) translates safe PHP calls into parameterized SQL. Setting `$fillable` tells Laravel which fields are safe to accept when saving a new supplier.',
+    command: '# Generated in Step 1 by: php artisan make:model Supplier -mf',
     codeTitle: 'app/Models/Supplier.php',
     code: `class Supplier extends Model
 {
@@ -71,20 +70,20 @@ const FLOW_STEPS = [
     // Whitelist columns allowed for Supplier::create($data)
     protected $fillable = ['company_name', 'contact_email', 'city'];
 }`,
-    handoffFrom: 'Step 1: `suppliers` table schema columns',
-    handoffTo: 'Step 3: Factory & Seeder use Supplier::factory() to fill rows',
-    checkpoint:
-      'Double-check every column name in $fillable matches the migration spelling exactly.',
-    activePacket: 'db-to-laravel',
+    checkpoint: 'Match every column name in $fillable to your migration spelling.',
+    metrics: { table: 'suppliers (draft)', rows: '0', endpoint: '—', ui: 'Not wired' },
   },
   {
     step: 3,
-    tier: 'tier3',
-    tierLabel: 'Tier 3: MySQL Vault (:3306)',
-    analogyTitle: 'Move-In Essentials & Staging Furniture',
-    analogyRole: 'Factory & Seeder',
+    tag: 'SEEDING',
+    tagTone: 'green',
     shortTitle: 'Seed MySQL',
-    headline: 'Step 3: Populate Staging Data & Build the Table in MySQL',
+    analogyTitle: 'Staging Furniture',
+    headline: 'Fill the Pantry with 10 staging rows',
+    story:
+      'Instead of typing fake rows by hand in MySQL Workbench, `SupplierFactory` generates 10 realistic suppliers and `migrate:fresh --seed` builds the table cleanly in ~2 seconds.',
+    keyIdea:
+      'Seeders are Move-In Essentials (fixed categories). Factories are Staging Furniture (bulk fake rows for instant testing and demos).',
     folderPath: 'backend/database/factories/SupplierFactory.php + DatabaseSeeder.php',
     treeLines: [
       'backend/',
@@ -93,75 +92,67 @@ const FLOW_STEPS = [
       '      └─ seeders/DatabaseSeeder.php     ◀ CALL FACTORY HERE',
     ],
     command: 'php artisan migrate:fresh --seed',
-    story:
-      'Instead of typing 10 fake suppliers by hand in MySQL Workbench, the Factory acts like Staging Furniture—filling the new `suppliers` table cleanly in under 2 seconds.',
-    codeTitle: 'database/factories/SupplierFactory.php & DatabaseSeeder.php',
-    code: `// SupplierFactory.php
+    codeTitle: 'SupplierFactory.php & DatabaseSeeder.php',
+    code: `// SupplierFactory.php -> definition()
 return [
     'company_name'  => fake()->company(),
     'contact_email' => fake()->unique()->companyEmail(),
     'city'          => fake()->city(),
 ];
 
-// DatabaseSeeder.php (inside run())
+// DatabaseSeeder.php -> run()
 \\App\\Models\\Supplier::factory()->count(10)->create();`,
-    handoffFrom: 'Step 2: Supplier Model with HasFactory',
-    handoffTo: 'Step 4: SupplierController reads these real MySQL rows',
-    checkpoint:
-      'Refresh MySQL Workbench / VS Code Database Client → run SELECT * FROM suppliers; (10 rows!).',
-    activePacket: 'seed-vault',
+    checkpoint: 'Run SELECT * FROM suppliers; in Workbench / DB Client → 10 rows live!',
+    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: '—', ui: 'Not wired' },
   },
   {
     step: 4,
-    tier: 'tier2',
-    tierLabel: 'Tier 2: Laravel Kitchen',
-    analogyTitle: 'The Head Chef',
-    analogyRole: 'API Controller',
+    tag: 'GUARD 422',
+    tagTone: 'red',
     shortTitle: 'Controller',
-    headline: 'Step 4: Create the Head Chef (Validate & Serve JSON)',
+    analogyTitle: 'The Head Chef',
+    headline: 'Head Chef validates before cooking',
+    story:
+      'Notice the red `422 Blocked!` animation: `$request->validate()` inspects incoming ingredients BEFORE touching MySQL. Valid orders save via Eloquent and return `201 Created` JSON.',
+    keyIdea:
+      'Validation belongs on the backend! Even if someone disables browser form validation, Laravel protects MySQL automatically with HTTP 422.',
     folderPath: 'backend/app/Http/Controllers/SupplierController.php',
     treeLines: [
       'backend/',
       '  └─ app/',
       '      └─ Http/',
       '          └─ Controllers/',
-      '              ├─ CategoryController.php',
       '              ├─ ProductController.php',
       '              └─ SupplierController.php  ◀ CREATE & EDIT',
     ],
     command: 'php artisan make:controller SupplierController --api',
-    story:
-      'The Head Chef inspects incoming ingredients (`$request->validate()`). Bad input gets rejected with red `422` BEFORE touching MySQL; valid input is saved and plated as `201 Created` JSON.',
     codeTitle: 'app/Http/Controllers/SupplierController.php',
-    code: `public function index()
-{
+    code: `public function index() {
     return response()->json(Supplier::latest()->get(), 200);
 }
 
-public function store(Request $request)
-{
+public function store(Request $request) {
     $data = $request->validate([
         'company_name'  => 'required|string|max:120',
         'contact_email' => 'required|email|unique:suppliers,contact_email',
         'city'          => 'required|string|max:80',
     ]);
-
     return response()->json(Supplier::create($data), 201);
 }`,
-    handoffFrom: 'Step 3: Live rows stored in MySQL `suppliers` table',
-    handoffTo: 'Step 5: routes/api.php connects URLs to index() and store()',
-    checkpoint:
-      'Confirm `use App\\Models\\Supplier;` is imported at the top of SupplierController.php.',
-    activePacket: 'db-to-laravel',
+    checkpoint: 'Import `use App\\Models\\Supplier;` at the top of SupplierController.php.',
+    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: 'Controller ready', ui: 'Not wired' },
   },
   {
     step: 5,
-    tier: 'tier2',
-    tierLabel: 'Tier 2: Laravel Kitchen (:8000)',
-    analogyTitle: 'The Receptionist / Switchboard',
-    analogyRole: 'API Routes',
+    tag: 'ROUTING',
+    tagTone: 'blue',
     shortTitle: 'API Route',
-    headline: 'Step 5: Expose the Endpoint in routes/api.php',
+    analogyTitle: 'The Receptionist',
+    headline: 'Give the Receptionist the new extension',
+    story:
+      'Registering `Route::apiResource("suppliers", SupplierController::class)` tells the Receptionist (`routes/api.php`) how to dispatch `GET` and `POST /api/suppliers` to the Head Chef.',
+    keyIdea:
+      'Every route inside `routes/api.php` automatically gets the `/api` prefix. Always verify with `php artisan route:list --path=api`.',
     folderPath: 'backend/routes/api.php',
     treeLines: [
       'backend/',
@@ -170,73 +161,66 @@ public function store(Request $request)
       '      └─ api.php  ◀ REGISTER ROUTE HERE',
     ],
     command: 'php artisan route:list --path=api',
-    story:
-      'Even the best Head Chef cannot cook if the Receptionist does not know their extension! Adding `Route::apiResource` opens `GET /api/suppliers` and `POST /api/suppliers` to React.',
     codeTitle: 'routes/api.php',
     code: `use App\\Http\\Controllers\\SupplierController;
 
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::apiResource('products', ProductController::class);
-Route::apiResource('suppliers', SupplierController::class); // ◀ NEW!`,
-    handoffFrom: 'Step 4: SupplierController methods (index, store, show, update, destroy)',
-    handoffTo: 'Step 6: Frontend Axios client calls http://127.0.0.1:8000/api/suppliers',
-    checkpoint:
-      'Run `php artisan route:list --path=api` and verify `GET|HEAD api/suppliers` & `POST api/suppliers` appear.',
-    activePacket: 'laravel-to-react',
+Route::apiResource('suppliers', SupplierController::class); // ◀ NEW`,
+    checkpoint: 'Verify `GET api/suppliers` & `POST api/suppliers` appear in route:list.',
+    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: '/api/suppliers ✓', ui: 'Not wired' },
   },
   {
     step: 6,
-    tier: 'bridge',
-    tierLabel: 'Tier 1 ↔ Tier 2 HTTP Bridge',
-    analogyTitle: 'The Waiter',
-    analogyRole: 'Centralized Axios Client',
+    tag: 'HTTP BRIDGE',
+    tagTone: 'amber',
     shortTitle: 'Axios Bridge',
-    headline: 'Step 6: Reuse the Shared Axios Client (Zero Extra Config!)',
+    analogyTitle: 'The Waiter',
+    headline: 'Reuse the Waiter (Zero extra setup!)',
+    story:
+      'Watch the golden JSON packet cross from `:5173` to `:8000`! Because `axiosClient.js` already targets `http://127.0.0.1:8000/api` and CORS allows `:5173`, new pages reuse it immediately.',
+    keyIdea:
+      'React (Dining Room) NEVER opens a MySQL socket. All reads and writes travel through Axios as lightweight HTTP/JSON requests.',
     folderPath: 'frontend/src/api/axiosClient.js',
     treeLines: [
       'frontend/',
       '  └─ src/',
       '      └─ api/',
-      '          └─ axiosClient.js  ◀ ALREADY POINTS TO :8000/api',
+      '          └─ axiosClient.js  ◀ ALREADY CONFIGURED!',
     ],
-    command: '# No new install needed! Just import axiosClient in your new React page.',
-    story:
-      'Because our Waiter (`axiosClient.js`) already knows the Kitchen address (`http://127.0.0.1:8000/api`) and CORS allows `:5173`, any new frontend page just calls `/suppliers` directly.',
-    codeTitle: 'How your new React page calls Laravel via axiosClient',
+    command: '# Zero install needed — import axiosClient in SuppliersPage.jsx',
+    codeTitle: 'Calling Laravel from any React component',
     code: `import axiosClient from '../api/axiosClient';
 
-// Fetch all rows from MySQL -> returns 200 OK JSON array
+// Read live MySQL rows -> 200 OK JSON
 const res = await axiosClient.get('/suppliers');
 
-// Insert a new row -> returns 201 Created (or 422 on bad input)
+// Insert new row -> 201 Created (or 422 on invalid input)
 await axiosClient.post('/suppliers', { company_name, contact_email, city });`,
-    handoffFrom: 'Step 5: Live Laravel endpoint at http://127.0.0.1:8000/api/suppliers',
-    handoffTo: 'Step 7: SuppliersPage.jsx renders the JSON response in the UI',
-    checkpoint:
-      'Ensure `php artisan serve` is running on http://127.0.0.1:8000 so CORS matches :5173.',
-    activePacket: 'laravel-to-react',
+    checkpoint: 'Confirm `php artisan serve` runs on http://127.0.0.1:8000 (not localhost).',
+    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: '/api/suppliers ✓', ui: 'Bridge ready' },
   },
   {
     step: 7,
-    tier: 'tier1',
-    tierLabel: 'Tier 1: React Dining Room (:5173)',
-    analogyTitle: 'New Dining Room Section',
-    analogyRole: 'React Page Component',
+    tag: 'REACT UI',
+    tagTone: 'blue',
     shortTitle: 'React Page',
-    headline: 'Step 7: Build the New Frontend Page Component',
+    analogyTitle: 'New Dining Room Section',
+    headline: 'Build the new Suppliers page component',
+    story:
+      'Create `SuppliersPage.jsx` in React. On mount, `useEffect` requests live rows from Laravel and renders the Plated JSON Dish (`200 OK`) inside the table—with zero mock JSON!',
+    keyIdea:
+      'Put `noValidate` on the demo `<form>` so empty or invalid emails reach Laravel and render the real `422 Unprocessable Entity` error bag.',
     folderPath: 'frontend/src/components/SuppliersPage.jsx',
     treeLines: [
       'frontend/',
       '  └─ src/',
       '      └─ components/',
-      '          ├─ LifecycleTracer.jsx',
       '          ├─ ProductForm.jsx',
       '          ├─ ProductTable.jsx',
-      '          └─ SuppliersPage.jsx  ◀ CREATE NEW PAGE HERE',
+      '          └─ SuppliersPage.jsx  ◀ CREATE NEW FILE',
     ],
-    command: '# Create frontend/src/components/SuppliersPage.jsx in VS Code',
-    story:
-      'Now we set up a brand-new section in the Dining Room! `useEffect` requests the live rows on load, renders them in a table, and provides an Add Supplier form with 422 error display.',
+    command: '# Create frontend/src/components/SuppliersPage.jsx (starter code in TLA)',
     codeTitle: 'frontend/src/components/SuppliersPage.jsx (Core Pattern)',
     code: `export default function SuppliersPage() {
   const [suppliers, setSuppliers] = useState([]);
@@ -245,392 +229,344 @@ await axiosClient.post('/suppliers', { company_name, contact_email, city });`,
     axiosClient.get('/suppliers').then((res) => setSuppliers(res.data));
   }, []);
 
-  return (
-    <section className="card">
-      <h2>Suppliers ({suppliers.length})</h2>
-      {/* Form calling axiosClient.post('/suppliers', ...) + Table */}
-    </section>
-  );
+  // Render Add Supplier form (POST /suppliers) + Live Table
 }`,
-    handoffFrom: 'Step 6: axiosClient GET / POST calls returning live JSON',
-    handoffTo: 'Step 8: App.jsx adds a navigation button so users can open this page',
-    checkpoint:
-      'Remember: ZERO hardcoded mock arrays — initial state starts empty `useState([])` and fills from MySQL!',
-    activePacket: 'react-render',
+    checkpoint: 'Initial state starts empty `useState([])` — 100% live MySQL rows.',
+    metrics: { table: 'suppliers ✓', rows: '10 rows', endpoint: '/api/suppliers ✓', ui: 'Page built' },
   },
   {
     step: 8,
-    tier: 'tier1',
-    tierLabel: 'Tier 1: Full 3-Tier Loop Complete!',
-    analogyTitle: 'Dining Room Floor Plan & Menu',
-    analogyRole: 'App Navigation Wiring',
-    shortTitle: 'Wire in App.jsx',
-    headline: 'Step 8: Connect the New Page in App.jsx & Run the F5 Test',
+    tag: 'F5 PROOF',
+    tagTone: 'green',
+    shortTitle: 'Wire & F5 Test',
+    analogyTitle: 'Full 3-Tier Loop Live!',
+    headline: 'Wire App.jsx & run the F5 Persistence Test',
+    story:
+      'Add a Suppliers button in `App.jsx` to switch pages. Watch the entire Restaurant Kitchen animate in sync: submit a new supplier (`201 Created`), hit **F5**, and prove it survives in MySQL!',
+    keyIdea:
+      'Unlike Web Dev 1 `mockData.json` that vanished on refresh, your new row lives permanently in Tier 3 (`webdev2_app.suppliers`).',
     folderPath: 'frontend/src/App.jsx',
     treeLines: [
       'frontend/',
       '  └─ src/',
       '      ├─ components/SuppliersPage.jsx',
-      '      └─ App.jsx  ◀ ADD TAB / VIEW SWITCHER HERE',
+      '      └─ App.jsx  ◀ ADD SUPPLIERS TAB HERE',
     ],
-    command: 'npm run dev   # Open http://127.0.0.1:5173 → click Suppliers → Add → Press F5!',
-    story:
-      'Wire `SuppliersPage` into `App.jsx` so guests can switch between Products and Suppliers. Submit a new supplier, watch `201 Created` in Network DevTools, then press **F5** to prove it lives in MySQL!',
-    codeTitle: 'frontend/src/App.jsx (Simple Tab Switcher)',
-    code: `const [activePage, setActivePage] = useState('products');
+    command: 'npm run dev   # Open :5173 → Suppliers → Add → Press F5!',
+    codeTitle: 'frontend/src/App.jsx',
+    code: `import SuppliersPage from './components/SuppliersPage';
 
-// In header nav:
-<button onClick={() => setActivePage('products')}>Products</button>
-<button onClick={() => setActivePage('suppliers')}>Suppliers</button>
+// Add a "Suppliers" tab button in .view-switcher:
+<button onClick={() => setActiveView('suppliers')}>Suppliers</button>
 
-// In <main>:
-{activePage === 'products' ? <ProductsWorkspace /> : <SuppliersPage />}`,
-    handoffFrom: 'Step 7: SuppliersPage.jsx component',
-    handoffTo: 'Live End-to-End Loop: React (:5173) ⇄ Laravel (:8000) ⇄ MySQL (:3306)',
-    checkpoint:
-      'Final Proof: Invalid email triggers red 422; valid supplier returns 201 and survives F5 + shows in MySQL!',
-    activePacket: 'full-loop',
+// Render inside <main>:
+{activeView === 'suppliers' && <SuppliersPage />}`,
+    checkpoint: 'Final Proof: Invalid email → 422; Valid supplier → 201 + survives F5 + in MySQL!',
+    metrics: { table: 'suppliers ✓', rows: '10+ live', endpoint: '200 / 201 / 422', ui: 'Full Loop ✓' },
   },
 ];
 
 export default function FeatureFlowGuide() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [replayKey, setReplayKey] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [showCodeDrawer, setShowCodeDrawer] = useState(true);
 
   const current = FLOW_STEPS[currentIndex];
   const isFirst = currentIndex === 0;
   const isLast = currentIndex === FLOW_STEPS.length - 1;
 
+  function goToStep(idx) {
+    setCurrentIndex(idx);
+    setIsPaused(false);
+    setReplayKey((k) => k + 1);
+  }
+
   function goPrev() {
-    setIsPlaying(false);
-    setCurrentIndex((prev) => Math.max(0, prev - 1));
+    if (!isFirst) goToStep(currentIndex - 1);
   }
 
   function goNext() {
-    setIsPlaying(false);
-    setCurrentIndex((prev) => Math.min(FLOW_STEPS.length - 1, prev + 1));
+    if (!isLast) goToStep(currentIndex + 1);
   }
 
-  function handleReset() {
-    setIsPlaying(false);
-    setCurrentIndex(0);
+  function handleReplay() {
+    setIsPaused(false);
+    setReplayKey((k) => k + 1);
   }
 
-  function handleTogglePlay() {
-    if (isLast) {
-      setCurrentIndex(0);
-      setIsPlaying(true);
-    } else {
-      setIsPlaying((prev) => !prev);
-    }
+  function handleTogglePause() {
+    setIsPaused((prev) => !prev);
   }
 
-  // Keyboard support: ArrowLeft / ArrowRight for smooth classroom clicker presentation
+  // Keyboard shortcuts matching designed-to-scale: ← → step, R replay, Space pause
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'ArrowRight') {
-        setIsPlaying(false);
-        setCurrentIndex((prev) => Math.min(FLOW_STEPS.length - 1, prev + 1));
+        e.preventDefault();
+        setCurrentIndex((prev) => {
+          const next = Math.min(FLOW_STEPS.length - 1, prev + 1);
+          if (next !== prev) {
+            setIsPaused(false);
+            setReplayKey((k) => k + 1);
+          }
+          return next;
+        });
       } else if (e.key === 'ArrowLeft') {
-        setIsPlaying(false);
-        setCurrentIndex((prev) => Math.max(0, prev - 1));
+        e.preventDefault();
+        setCurrentIndex((prev) => {
+          const next = Math.max(0, prev - 1);
+          if (next !== prev) {
+            setIsPaused(false);
+            setReplayKey((k) => k + 1);
+          }
+          return next;
+        });
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        setIsPaused(false);
+        setReplayKey((k) => k + 1);
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        setIsPaused((prev) => !prev);
       }
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Auto-play timer for hands-free flow demonstration
-  useEffect(() => {
-    if (!isPlaying) return;
-    if (currentIndex >= FLOW_STEPS.length - 1) {
-      setIsPlaying(false);
-      return;
-    }
-    const timer = setTimeout(() => {
-      setCurrentIndex((prev) => Math.min(FLOW_STEPS.length - 1, prev + 1));
-    }, 3200);
-    return () => clearTimeout(timer);
-  }, [isPlaying, currentIndex]);
-
   function handleCopyCommand() {
     if (!navigator.clipboard) return;
     navigator.clipboard.writeText(current.command);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    setTimeout(() => setCopied(false), 1500);
   }
 
-  // Determine which 3-tier nodes and arrows light up for the active step
-  const tier3Active = current.tier === 'tier3' || current.activePacket === 'full-loop';
-  const tier2Active =
-    current.tier === 'tier2' ||
-    current.tier === 'bridge' ||
-    current.activePacket === 'full-loop' ||
-    current.step === 1;
-  const tier1Active =
-    current.tier === 'tier1' ||
-    current.tier === 'bridge' ||
-    current.activePacket === 'full-loop';
-
-  const arrowDbLaravelActive =
-    current.step <= 4 || current.activePacket === 'full-loop';
-  const arrowLaravelReactActive =
-    current.step >= 5 || current.activePacket === 'full-loop';
-
   return (
-    <div className="flow-guide-shell">
-      {/* Top Control & Header Bar */}
-      <section className="card flow-header-card">
-        <div className="flow-top-bar">
+    <div className="dts-shell">
+      {/* Main Interactive Stage Column (Left / Center) */}
+      <div className="dts-main-col">
+        {/* Editorial Lesson Header */}
+        <div className="dts-lesson-header">
           <div>
-            <span className="eyebrow">INTERACTIVE LECTURE SIMULATOR • RESTAURANT KITCHEN ANALOGY</span>
-            <h2 className="section-title">
-              How to Build a Full-Stack Feature: New MySQL Table → New React Page
-            </h2>
-            <p className="muted-text">
-              Example simulation: adding a <code>suppliers</code> table and a live{' '}
-              <code>SuppliersPage.jsx</code>. Use the buttons below or press{' '}
-              <code>←</code> / <code>→</code> arrow keys.
+            <div className="dts-breadcrumb">Week 2 / Full-Stack Architecture Simulation</div>
+            <h2 className="dts-title">Restaurant Kitchen Flow: Table → Frontend Page</h2>
+            <p className="dts-subtitle">
+              Watch how a brand-new <code>suppliers</code> MySQL table connects step-by-step to a live React page.
             </p>
           </div>
+          <div className="dts-meta-pills">
+            <span className="dts-pill dts-pill-amber">~15 min demo</span>
+            <span className="dts-pill dts-pill-green">Beginner</span>
+            <span className="dts-pill dts-pill-purple">8 steps</span>
+          </div>
+        </div>
 
-          <div className="flow-controls">
+        {/* Live Metrics + Replay / Pause Controls Strip */}
+        <div className="dts-toolbar">
+          <div className="dts-metric-group">
+            <div className="dts-metric-card">
+              <span className="dts-metric-label">MYSQL TABLE</span>
+              <strong className="dts-metric-val">{current.metrics.table}</strong>
+            </div>
+            <div className="dts-metric-card">
+              <span className="dts-metric-label">ROWS</span>
+              <strong className="dts-metric-val">{current.metrics.rows}</strong>
+            </div>
+            <div className="dts-metric-card">
+              <span className="dts-metric-label">LARAVEL API</span>
+              <strong className="dts-metric-val">{current.metrics.endpoint}</strong>
+            </div>
+            <div className="dts-metric-card">
+              <span className="dts-metric-label">REACT UI</span>
+              <strong className="dts-metric-val">{current.metrics.ui}</strong>
+            </div>
+          </div>
+
+          <div className="dts-anim-controls">
+            <button type="button" className="dts-ink-btn" onClick={handleReplay}>
+              ↺ Replay
+            </button>
             <button
               type="button"
-              className="btn btn-outline btn-sm"
+              className={`dts-ink-btn ${isPaused ? 'dts-ink-btn-active' : ''}`}
+              onClick={handleTogglePause}
+            >
+              {isPaused ? '▶ Resume' : '⏸ Pause'}
+            </button>
+          </div>
+        </div>
+
+        {/* Animated Illustrated Restaurant Kitchen Canvas */}
+        <KitchenCanvas
+          step={current.step}
+          isPaused={isPaused}
+          replayKey={replayKey}
+        />
+
+        {/* Bottom Horizontal Stepper ("IN THIS LESSON") */}
+        <div className="dts-stepper-box">
+          <div className="dts-stepper-top">
+            <span className="dts-stepper-heading">IN THIS WALKTHROUGH</span>
+            <span className="dts-stepper-count">
+              Step {current.step} of {FLOW_STEPS.length}
+            </span>
+          </div>
+
+          <div className="dts-stepper-rail" role="tablist" aria-label="Simulation Steps">
+            {FLOW_STEPS.map((item, idx) => {
+              const status =
+                idx === currentIndex
+                  ? 'dts-step-current'
+                  : idx < currentIndex
+                    ? 'dts-step-done'
+                    : 'dts-step-todo';
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === currentIndex}
+                  className={`dts-step-item ${status}`}
+                  onClick={() => goToStep(idx)}
+                >
+                  <span className="dts-step-dot">
+                    {idx < currentIndex ? '✓' : item.step}
+                  </span>
+                  <span className="dts-step-name">{item.shortTitle}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Exact Folder Path + Code Blueprint Drawer directly below canvas */}
+        <div className="dts-code-drawer">
+          <div className="dts-drawer-head">
+            <div className="dts-drawer-path-wrap">
+              <span className="dts-drawer-label">FILE PATH:</span>
+              <code className="dts-drawer-path">{current.folderPath}</code>
+            </div>
+            <button
+              type="button"
+              className="dts-ink-btn dts-ink-btn-sm"
+              onClick={() => setShowCodeDrawer((prev) => !prev)}
+            >
+              {showCodeDrawer ? 'Hide Code & Tree' : 'Show Code & Tree'}
+            </button>
+          </div>
+
+          {showCodeDrawer && (
+            <div className="dts-drawer-grid">
+              <div className="dts-drawer-left">
+                <div className="dts-sub-head">Folder Tree</div>
+                <pre className="folder-tree">{current.treeLines.join('\n')}</pre>
+
+                <div className="dts-sub-head-row">
+                  <span className="dts-sub-head">Terminal Command</span>
+                  <button
+                    type="button"
+                    className="dts-ink-btn dts-ink-btn-xs"
+                    onClick={handleCopyCommand}
+                  >
+                    {copied ? 'Copied!' : 'Copy'}
+                  </button>
+                </div>
+                <pre className="cmd-box">{current.command}</pre>
+              </div>
+
+              <div className="dts-drawer-right">
+                <div className="code-panel">
+                  <div className="code-panel-header">
+                    <span>Code Blueprint</span>
+                    <code>{current.codeTitle}</code>
+                  </div>
+                  <pre className="code-panel-pre">{current.code}</pre>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Right Sticky Explainer Sidebar (Designed-to-Scale style) */}
+      <aside key={current.step} className="dts-sidebar step-animate-in">
+        <div className="dts-side-card">
+          <div className="dts-side-top">
+            <span className="dts-step-kicker">
+              STEP {current.step} / {FLOW_STEPS.length}
+            </span>
+            <span className={`dts-tag dts-tag-${current.tagTone}`}>
+              {current.tag}
+            </span>
+          </div>
+
+          <div className="dts-analogy-kicker">🍽 {current.analogyTitle}</div>
+          <h3 className="dts-side-headline">{current.headline}</h3>
+          <p className="dts-side-body">{current.story}</p>
+
+          {/* Lavender Key Idea Callout */}
+          <div className="dts-key-idea">
+            <span className="dts-key-idea-label">✦ KEY IDEA</span>
+            <p>{current.keyIdea}</p>
+          </div>
+
+          {/* Green Checkpoint Box */}
+          <div className="dts-checkpoint">
+            <span className="dts-checkpoint-label">✓ VERIFY BEFORE NEXT STEP</span>
+            <p>{current.checkpoint}</p>
+          </div>
+
+          {/* Back / Next Controls */}
+          <div className="dts-side-nav">
+            <button
+              type="button"
+              className="dts-nav-back"
               onClick={goPrev}
               disabled={isFirst}
             >
-              ← Previous Step
+              ← Back
             </button>
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="dts-nav-next"
               onClick={goNext}
               disabled={isLast}
             >
-              Next Step →
+              {isLast
+                ? 'Done! All 8 Steps ✓'
+                : `Next: ${FLOW_STEPS[currentIndex + 1].shortTitle} →`}
             </button>
-            <button
-              type="button"
-              className={`btn btn-sm ${isPlaying ? 'btn-gold' : 'btn-outline'}`}
-              onClick={handleTogglePlay}
-            >
-              {isPlaying ? '⏸ Pause' : isLast ? '▶ Replay' : '▶ Auto-Play'}
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              onClick={handleReset}
-              disabled={isFirst && !isPlaying}
-            >
-              ↺ Reset
-            </button>
+          </div>
+
+          <div className="dts-shortcuts">
+            <kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause
           </div>
         </div>
 
-        {/* Clickable 8-Step Progress Stepper */}
-        <div className="stepper-track" role="tablist" aria-label="8-Step Feature Build Flow">
-          {FLOW_STEPS.map((item, idx) => {
-            const state =
-              idx === currentIndex
-                ? 'stepper-current'
-                : idx < currentIndex
-                  ? 'stepper-done'
-                  : 'stepper-upcoming';
-            return (
-              <button
+        {/* Bottom-Right Live Progress Checklist ("YOU'LL BUILD") */}
+        <div className="dts-checklist-card">
+          <div className="dts-checklist-title">YOU&apos;LL BUILD IN THE TLA</div>
+          <ul className="dts-checklist">
+            {FLOW_STEPS.map((item, idx) => (
+              <li
                 key={item.step}
-                type="button"
-                role="tab"
-                aria-selected={idx === currentIndex}
-                className={`stepper-node ${state}`}
-                onClick={() => {
-                  setIsPlaying(false);
-                  setCurrentIndex(idx);
-                }}
+                className={idx <= currentIndex ? 'dts-check-done' : ''}
+                onClick={() => goToStep(idx)}
               >
-                <span className="stepper-circle">
-                  {idx < currentIndex ? '✓' : item.step}
+                <span className="dts-checkbox">
+                  {idx < currentIndex ? '✓' : idx === currentIndex ? '●' : ''}
                 </span>
-                <span className="stepper-label">{item.shortTitle}</span>
-              </button>
-            );
-          })}
+                <span>
+                  {item.step}. {item.analogyTitle} ({item.shortTitle})
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-      </section>
-
-      {/* Animated 3-Tier Architecture Stage */}
-      <section className="card stage-card" aria-label="Animated 3-Tier Flow">
-        <div className="stage-grid">
-          {/* Tier 3: MySQL */}
-          <div className={`tier-box ${tier3Active ? 'tier-box-active' : ''}`}>
-            <span className="tier-tag">TIER 3 • :3306</span>
-            <h3>Laragon MySQL</h3>
-            <p className="tier-analogy">The Pantry / Vault</p>
-            <div className="tier-files">
-              <span className={current.step === 1 ? 'chip-highlight' : 'chip-muted'}>
-                migrations/
-              </span>
-              <span className={current.step === 3 ? 'chip-highlight' : 'chip-muted'}>
-                webdev2_app.suppliers
-              </span>
-            </div>
-          </div>
-
-          {/* Animated Pipe 1: MySQL <-> Laravel */}
-          <div className={`flow-pipe ${arrowDbLaravelActive ? 'pipe-active' : ''}`}>
-            <span className="pipe-label">Eloquent SQL</span>
-            <div className="pipe-track">
-              <span className="pipe-packet" />
-            </div>
-            <span className="pipe-sublabel">Steps 1 – 4</span>
-          </div>
-
-          {/* Tier 2: Laravel */}
-          <div className={`tier-box ${tier2Active ? 'tier-box-active' : ''}`}>
-            <span className="tier-tag">TIER 2 • :8000</span>
-            <h3>Laravel REST API</h3>
-            <p className="tier-analogy">The Kitchen (MVC)</p>
-            <div className="tier-files">
-              <span className={current.step === 2 ? 'chip-highlight' : 'chip-muted'}>
-                Models/
-              </span>
-              <span className={current.step === 4 ? 'chip-highlight' : 'chip-muted'}>
-                Controllers/
-              </span>
-              <span className={current.step === 5 ? 'chip-highlight' : 'chip-muted'}>
-                routes/api.php
-              </span>
-            </div>
-          </div>
-
-          {/* Animated Pipe 2: Laravel <-> React */}
-          <div className={`flow-pipe ${arrowLaravelReactActive ? 'pipe-active' : ''}`}>
-            <span className="pipe-label">HTTP / JSON</span>
-            <div className="pipe-track">
-              <span className="pipe-packet" />
-            </div>
-            <span className="pipe-sublabel">Steps 5 – 8</span>
-          </div>
-
-          {/* Tier 1: React */}
-          <div className={`tier-box ${tier1Active ? 'tier-box-active' : ''}`}>
-            <span className="tier-tag">TIER 1 • :5173</span>
-            <h3>React + Vite SPA</h3>
-            <p className="tier-analogy">The Dining Room</p>
-            <div className="tier-files">
-              <span className={current.step === 6 ? 'chip-highlight' : 'chip-muted'}>
-                api/axiosClient.js
-              </span>
-              <span className={current.step === 7 ? 'chip-highlight' : 'chip-muted'}>
-                SuppliersPage.jsx
-              </span>
-              <span className={current.step === 8 ? 'chip-highlight' : 'chip-muted'}>
-                App.jsx
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Active Step Deep-Dive Panel */}
-      <section key={current.step} className="card step-detail-card step-animate-in">
-        <div className="step-detail-header">
-          <div>
-            <div className="step-badges-row">
-              <span className="step-counter-badge">
-                STEP {current.step} OF {FLOW_STEPS.length}
-              </span>
-              <span className="analogy-badge">
-                {current.analogyTitle} ({current.analogyRole})
-              </span>
-              <span className="tier-mini-badge">{current.tierLabel}</span>
-            </div>
-            <h2 className="step-headline">{current.headline}</h2>
-            <p className="step-story">{current.story}</p>
-          </div>
-        </div>
-
-        <div className="step-detail-grid">
-          {/* Left Column: Folder Path, Command & Handoff */}
-          <div className="detail-col">
-            <div className="info-box">
-              <div className="info-box-title">Where It Lives (Exact Folder Path)</div>
-              <code className="path-banner">{current.folderPath}</code>
-              <pre className="folder-tree">{current.treeLines.join('\n')}</pre>
-            </div>
-
-            <div className="info-box">
-              <div className="info-box-row">
-                <span className="info-box-title">Terminal Command</span>
-                <button
-                  type="button"
-                  className="btn btn-outline btn-xs"
-                  onClick={handleCopyCommand}
-                >
-                  {copied ? 'Copied!' : 'Copy'}
-                </button>
-              </div>
-              <pre className="cmd-box">{current.command}</pre>
-            </div>
-
-            <div className="handoff-box">
-              <div>
-                <strong>← Connected From:</strong> {current.handoffFrom}
-              </div>
-              <div>
-                <strong>→ Connects Next To:</strong> {current.handoffTo}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Code Blueprint & Verification Checkpoint */}
-          <div className="detail-col">
-            <div className="code-panel">
-              <div className="code-panel-header">
-                <span>Code Blueprint</span>
-                <code>{current.codeTitle}</code>
-              </div>
-              <pre className="code-panel-pre">{current.code}</pre>
-            </div>
-
-            <div className="checkpoint-box">
-              <span className="checkpoint-label">VERIFY BEFORE MOVING ON</span>
-              <p>{current.checkpoint}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Prev / Next Bar for Easy Lecture Pacing */}
-        <div className="step-footer-nav">
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={goPrev}
-            disabled={isFirst}
-          >
-            ← Back to {isFirst ? 'Start' : `Step ${current.step - 1}: ${FLOW_STEPS[currentIndex - 1].shortTitle}`}
-          </button>
-
-          <span className="footer-hint">
-            Tip: Pair this walkthrough with <code>TLA_Week2_FullStack_Simulation.md</code>
-          </span>
-
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={goNext}
-            disabled={isLast}
-          >
-            {isLast
-              ? 'All 8 Steps Complete!'
-              : `Next: Step ${current.step + 1} (${FLOW_STEPS[currentIndex + 1].shortTitle}) →`}
-          </button>
-        </div>
-      </section>
+      </aside>
     </div>
   );
 }
