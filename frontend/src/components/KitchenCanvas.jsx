@@ -1,11 +1,12 @@
 /**
- * KitchenCanvas — Interactive Illustrated Animated SVG Stage
- * Visualizes the REAL Live Product Vault (`categories` + `products`)
- * using our Restaurant Kitchen (3-Tier MVC) Analogy.
+ * KitchenCanvas — Interactive Illustrated Animated SVG Stage (9 Steps)
+ * Visualizes the Live Product Vault (`categories` + `products`) including
+ * Full CRUD (Create POST, Read GET, Update PUT, Delete DELETE) via our
+ * Restaurant Kitchen (3-Tier MVC) Analogy.
  */
 export default function KitchenCanvas({ step, isPaused, replayKey }) {
   const stateOf = (targetSteps, doneAfter) => {
-    if (step === 8) return 'active';
+    if (step === 8 || step === 9) return 'active';
     if (targetSteps.includes(step)) return 'active';
     if (step > doneAfter) return 'done';
     return 'dim';
@@ -20,11 +21,12 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
 
   const showBlueprintGlow = step === 1;
   const showSeedRain = step === 3;
-  const showModelPipe = step === 2 || step === 4 || step === 8;
-  const showChefToReceptionist = step === 5 || step === 8;
-  const showWaiterBridge = step === 6 || step === 7 || step === 8;
+  const showModelPipe = step === 2 || step === 4 || step === 8 || step === 9;
+  const showChefToReceptionist = step === 5 || step === 8 || step === 9;
+  const showWaiterBridge = step === 6 || step === 7 || step === 8 || step === 9;
   const show422Bounce = step === 4;
-  const showFullReturnDish = step === 7 || step === 8;
+  const showCrudBadges = step === 8;
+  const showFullReturnDish = step === 7 || step === 8 || step === 9;
 
   return (
     <div className={`kitchen-canvas-wrap ${isPaused ? 'svg-paused' : ''}`}>
@@ -62,7 +64,7 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
           </marker>
         </defs>
 
-        {/* Graph-paper cream background */}
+        {/* Cream dot-grid canvas */}
         <rect x="0" y="0" width="880" height="430" fill="#faf7f0" rx="12" />
         <rect x="0" y="0" width="880" height="430" fill="url(#dotGrid)" rx="12" />
 
@@ -174,9 +176,16 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
         {/* Animated Traveling Packets */}
         {showWaiterBridge && (
           <g className="packet-http-req">
-            <circle cx="0" cy="0" r="6.5" fill="#f5ae11" stroke="#1c2237" strokeWidth="2" />
+            <circle
+              cx="0"
+              cy="0"
+              r="6.5"
+              fill={step === 8 ? '#3b82f6' : '#f5ae11'}
+              stroke="#1c2237"
+              strokeWidth="2"
+            />
             <text x="0" y="-12" textAnchor="middle" className="packet-tag">
-              JSON
+              {step === 8 ? 'PUT / DEL' : 'JSON'}
             </text>
           </g>
         )}
@@ -185,7 +194,7 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
           <g className="packet-http-res">
             <circle cx="0" cy="0" r="6.5" fill="#22c55e" stroke="#1c2237" strokeWidth="2" />
             <text x="0" y="19" textAnchor="middle" className="packet-tag-green">
-              {step === 8 ? '201 Dish' : '200 OK'}
+              {step === 8 ? '200 Updated' : step === 9 ? '201 Dish' : '200 OK'}
             </text>
           </g>
         )}
@@ -222,6 +231,24 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
           </g>
         )}
 
+        {/* Step 8 Special: Full CRUD PUT & DELETE Floating Badges */}
+        {showCrudBadges && (
+          <g>
+            <g transform="translate(292, 60)" filter="url(#cardShadow)" className="float-gentle">
+              <rect x="0" y="0" width="136" height="28" rx="14" fill="#dbeafe" stroke="#1218c8" strokeWidth="2" />
+              <text x="68" y="18" textAnchor="middle" className="pill-text-blue">
+                PUT /products/&#123;id&#125;
+              </text>
+            </g>
+            <g transform="translate(284, 302)" filter="url(#cardShadow)" className="float-gentle">
+              <rect x="0" y="0" width="150" height="28" rx="14" fill="#fee2e2" stroke="#dc2626" strokeWidth="2" />
+              <text x="75" y="18" textAnchor="middle" className="pill-text-red">
+                DELETE /products/&#123;id&#125;
+              </text>
+            </g>
+          </g>
+        )}
+
         {/* STATION 1 (LEFT): REACT DINING ROOM (:5173) */}
         <g
           transform="translate(34, 92)"
@@ -252,8 +279,9 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
           {/* Mini Product Vault UI */}
           <g transform="translate(16, 100)">
             <rect x="0" y="0" width="152" height="56" rx="8" fill="#f8fafc" stroke="#1c2237" strokeWidth="1.6" />
-            <rect x="8" y="8" width="84" height="8" rx="3" fill="#1218c8" opacity="0.85" />
-            <rect x="100" y="8" width="44" height="8" rx="3" fill="#f5ae11" />
+            <rect x="8" y="8" width="66" height="8" rx="3" fill="#1218c8" opacity="0.85" />
+            <rect x="80" y="8" width="28" height="8" rx="3" fill="#3b82f6" />
+            <rect x="112" y="8" width="32" height="8" rx="3" fill="#f87171" />
             <line x1="8" y1="24" x2="144" y2="24" stroke="#cbd5e1" strokeWidth="1.5" />
             <rect x="8" y="30" width="136" height="7" rx="3" fill={step >= 7 ? '#bbf7d0' : '#e2e8f0'} />
             <rect x="8" y="42" width="108" height="7" rx="3" fill={step >= 7 ? '#dbeafe' : '#e2e8f0'} />
@@ -263,15 +291,15 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
             The Dining Room
           </text>
           <text x="92" y="190" textAnchor="middle" className="node-sub">
-            ProductForm + ProductTable
+            {step === 8 ? 'Edit Modal + Delete UI' : 'ProductForm + ProductTable'}
           </text>
         </g>
 
-        {step === 8 && (
+        {step === 9 && (
           <g transform="translate(46, 302)" filter="url(#cardShadow)" className="float-gentle">
             <rect x="0" y="0" width="160" height="32" rx="16" fill="#dcfce7" stroke="#15803d" strokeWidth="2" />
             <text x="80" y="20" textAnchor="middle" className="pill-text-green">
-              F5 Reload ✓ Persisted!
+              Full CRUD + F5 ✓
             </text>
           </g>
         )}
@@ -303,9 +331,9 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
           <rect x="0" y="0" width="112" height="114" rx="13" fill="#e0e7ff" stroke="#1c2237" strokeWidth="2.3" />
           <circle cx="56" cy="28" r="11" fill="#ffffff" stroke="#1c2237" strokeWidth="2" />
           <path d="M 38 56 C 38 43 74 43 74 56 Z" fill="#6366f1" stroke="#1c2237" strokeWidth="2" />
-          <rect x="18" y="56" width="76" height="14" rx="4" fill="#1c2237" />
-          <text x="56" y="66" textAnchor="middle" fill="#f5ae11" fontSize="8.5" fontWeight="800" fontFamily="Consolas, monospace">
-            /api/products
+          <rect x="14" y="56" width="84" height="14" rx="4" fill="#1c2237" />
+          <text x="56" y="66" textAnchor="middle" fill="#f5ae11" fontSize="8" fontWeight="800" fontFamily="Consolas, monospace">
+            GET·POST·PUT·DEL
           </text>
           <text x="56" y="88" textAnchor="middle" className="node-title">
             Receptionist
@@ -337,9 +365,9 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
           <text x="78" y="79" textAnchor="middle" className="node-sub">
             ProductController.php
           </text>
-          <rect x="22" y="86" width="112" height="14" rx="7" fill="#ffffff" stroke="#1c2237" strokeWidth="1.2" />
+          <rect x="14" y="86" width="128" height="14" rx="7" fill="#ffffff" stroke="#1c2237" strokeWidth="1.2" />
           <text x="78" y="96" textAnchor="middle" className="node-chip-text">
-            validate() → 201 / 422
+            {step === 8 ? 'update() & destroy()' : 'index · store · CRUD'}
           </text>
         </g>
 
@@ -363,9 +391,9 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
           <text x="78" y="87" textAnchor="middle" className="node-sub">
             Category &amp; Product
           </text>
-          <rect x="18" y="94" width="120" height="14" rx="7" fill="#ffffff" stroke="#1c2237" strokeWidth="1.2" />
+          <rect x="14" y="94" width="128" height="14" rx="7" fill="#ffffff" stroke="#1c2237" strokeWidth="1.2" />
           <text x="78" y="104" textAnchor="middle" className="node-chip-text">
-            $fillable + belongsTo
+            {step === 8 ? 'update() · delete()' : '$fillable + belongsTo'}
           </text>
         </g>
 
@@ -392,7 +420,7 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
             {step >= 3 ? 'products (25) ★' : 'products (child FK)'}
           </text>
           <text x="77" y="137" textAnchor="middle" className="db-row-text">
-            FK: category_id → id
+            {step === 8 ? 'UPDATE / DELETE SQL' : 'FK: category_id → id'}
           </text>
 
           <text x="77" y="184" textAnchor="middle" className="node-title">
@@ -437,16 +465,16 @@ export default function KitchenCanvas({ step, isPaused, replayKey }) {
         {/* Bottom Canvas Legend */}
         <g transform="translate(24, 392)">
           <circle cx="8" cy="8" r="5" fill="#f5ae11" stroke="#1c2237" strokeWidth="1.6" />
-          <text x="20" y="12" className="legend-text">HTTP JSON Order</text>
+          <text x="20" y="12" className="legend-text">Create / Read JSON</text>
 
-          <circle cx="144" cy="8" r="5" fill="#22c55e" stroke="#1c2237" strokeWidth="1.6" />
-          <text x="156" y="12" className="legend-text">Plated JSON (200 / 201) &amp; SQL</text>
+          <circle cx="152" cy="8" r="5" fill="#3b82f6" stroke="#1c2237" strokeWidth="1.6" />
+          <text x="164" y="12" className="legend-text">Update (PUT) / Delete</text>
 
-          <circle cx="348" cy="8" r="5" fill="#dc2626" stroke="#1c2237" strokeWidth="1.6" />
-          <text x="360" y="12" className="legend-text">422 Validation Guard</text>
+          <circle cx="310" cy="8" r="5" fill="#22c55e" stroke="#1c2237" strokeWidth="1.6" />
+          <text x="322" y="12" className="legend-text">200 / 201 Plated Dish &amp; SQL</text>
 
-          <circle cx="512" cy="8" r="5" fill="#8b5cf6" stroke="#1c2237" strokeWidth="1.6" />
-          <text x="524" y="12" className="legend-text">Eloquent ORM Translation</text>
+          <circle cx="508" cy="8" r="5" fill="#dc2626" stroke="#1c2237" strokeWidth="1.6" />
+          <text x="520" y="12" className="legend-text">422 Validation Guard</text>
         </g>
       </svg>
     </div>

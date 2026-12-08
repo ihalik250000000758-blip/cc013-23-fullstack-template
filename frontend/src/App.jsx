@@ -98,7 +98,7 @@ export default function App() {
               className={`switch-btn ${activeView === 'flow' ? 'switch-active' : ''}`}
               onClick={() => setActiveView('flow')}
             >
-              Architecture Simulator (8 Steps)
+              Architecture Simulator (9 Steps • CRUD)
             </button>
           </nav>
 
@@ -177,6 +177,43 @@ export default function App() {
           </div>
         )}
       </main>
+      {/* Author Attribution, Disclosure & IT/IP Etiquette Footer */}
+      <footer className="editorial-footer">
+        <div className="footer-inner">
+          <div className="footer-author-row">
+            <div>
+              <strong>Built by Sir Joshua M. Cister</strong>{' '}
+              <span className="footer-sep">•</span>{' '}
+              <a
+                href="https://github.com/jcister"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-link"
+              >
+                github.com/jcister
+              </a>
+            </div>
+            <span className="footer-badge">Supplemental Learning Platform</span>
+          </div>
+
+          <p className="footer-notice">
+            <strong>Disclosure:</strong> This interactive web platform, template repository, and
+            accompanying TLA worksheets are independent supplemental learning tools created by{' '}
+            <strong>Sir Joshua M. Cister</strong> for CC013.23 classroom instruction and are{' '}
+            <strong>not an official workbook or institutional publication</strong> of the College of
+            Computer Studies (CCS).
+          </p>
+
+          <p className="footer-notice">
+            <strong>IT Etiquette, Online Conduct &amp; IP Notice:</strong> Provided strictly for
+            educational, non-commercial use. Please retain author attribution when cloning or
+            forking, respect academic integrity by submitting original work, never commit{' '}
+            <code>.env</code> secrets or personal data (PII) to public repositories, and honor
+            third-party open-source licenses &amp; trademarks (Laravel, React, Vite, Axios, MySQL,
+            Laragon).
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
