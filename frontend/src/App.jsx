@@ -4,13 +4,15 @@ import FeatureFlowGuide from './components/FeatureFlowGuide';
 import LifecycleTracer from './components/LifecycleTracer';
 import ProductForm from './components/ProductForm';
 import ProductTable from './components/ProductTable';
+import SuppliersPage from './components/SuppliersPage';
 
 /**
  * Tier 1: The Dining Room (React SPA on Port :5173)
  *
  * CC013.23 Week 2 Template Repository:
  * - Tab 1 ("Live Product Vault"): Working 3-tier app talking live to Laravel (:8000) & MySQL (:3306)
- * - Tab 2 ("Architecture Simulator"): Interactive 8-step animated map of this exact codebase
+ * - Tab 2 ("Suppliers Directory"): TLA 3 live suppliers page
+ * - Tab 3 ("Architecture Simulator"): Interactive 9-step animated map of this exact codebase
  */
 export default function App() {
   const [activeView, setActiveView] = useState('demo');
@@ -91,6 +93,17 @@ export default function App() {
             >
               Live Product Vault
             </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'suppliers'}
+              className={`switch-btn ${activeView === 'suppliers' ? 'switch-active' : ''}`}
+              onClick={() => setActiveView('suppliers')}
+            >
+              Suppliers Directory
+            </button>
+
             <button
               type="button"
               role="tab"
@@ -155,7 +168,9 @@ export default function App() {
 
       {/* Main Content */}
       <main className="main-container">
-        {activeView === 'flow' ? (
+        {activeView === 'suppliers' ? (
+          <SuppliersPage />
+        ) : activeView === 'flow' ? (
           <FeatureFlowGuide onOpenLiveVault={() => setActiveView('demo')} />
         ) : (
           <div className="vault-stack">
@@ -177,6 +192,7 @@ export default function App() {
           </div>
         )}
       </main>
+
       {/* Author Attribution, Disclosure & IT/IP Etiquette Footer */}
       <footer className="editorial-footer">
         <div className="footer-inner">

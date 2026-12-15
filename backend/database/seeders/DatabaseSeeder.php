@@ -24,5 +24,8 @@ class DatabaseSeeder extends Seeder
 
         // 2. Bulk Staging Furniture (25 realistic fake products)
         Product::factory()->count(25)->create();
+
+        // 3. TLA 3 Staging Furniture (10 realistic fake suppliers)
+        \App\Models\Supplier::factory()->count(10)->create();
     }
 }
